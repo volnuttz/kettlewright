@@ -1,0 +1,77 @@
+---
+name: kettlewright-dev
+description: Run and look at the Kettlewright Flask app locally (yochaigal/kettlewright or a fork) with a seeded database, logged-in browser checks, phone and dark-mode screenshots and a smoke test for console errors or horizontal overflow. Use in the kettlewright repo when asked to run or start the app, check a UI change in a browser, reproduce a bug by hand, or take screenshots (also before and after shots for a PR).
+---
+
+# Kettlewright: local dev site
+
+Everything persistent lives in `~/.cache/kettlewright-dev/`, not the scratchpad, so it survives between sessions:
+`venv/` (shared with kettlewright-test) and `site/` (`dev.sqlite`, `server.log`, `pid`).
+Scripts are in `.claude/skills/kettlewright-dev/scripts/` (fork only). Run them from the repo root.
+
+There is no pipenv on this machine and the repo has no venv. Don't make one per session:
+`scripts/venv.sh` prints the shared venv path and reinstalls only when `requirements.txt` changes
+(it also installs pytest, pytest-xdist and playwright).
+
+## Start the site
+
+```bash
+D=.claude/skills/kettlewright-dev/scripts
+$D/devsite.sh start     # migrate, seed if empty, flask --debug in the background on :8000
+$D/devsite.sh reset     # new database and seed (after a migration change or messy manual testing)
+$D/devsite.sh status | log | stop | restart
+```
+
+`start` compiles translations, runs `flask db upgrade`, seeds and waits until `/login` answers.
+`flask --debug` reloads Python and templates on save, and SCSS is rebuilt on each request in debug mode,
+so don't restart after edits. Do restart after changing `.env`-style config or adding a migration
+(`reset` if the seed data has to change). `KW_PORT=8001` runs a second site, for example `main` next to a branch.
+
+Seed data (`scripts/seed.py`), password `password` for everyone:
+- `warden@example.com` owns campaign 1 **Twin Lakes** (CAS-1 added, plus an empty module **Homebrew**),
+  with parties **The Lamplighters** (`/users/warden/parties/twin-lakes/`) and **The Ferrymen**,
+  campaign 2 **Old Roads**, and **Loose Ends**, a party without a campaign.
+- `cara@example.com` has nothing yet (no characters, parties or campaigns), for empty pages.
+- `ann@example.com` plays **Ada Vell** (`/users/ann/characters/ada-vell/`); `bob@example.com` plays **Brann Holt**.
+  Both are in The Lamplighters.
+
+The seed prints every URL. When a feature needs more data, add it to `seed.py` so the next session gets it too.
+Don't keep it in a one-off script. `LOCAL_FEATURE_ACCESS=1` is set, so features limited to test users are on.
+
+## Look at pages: screenshots and a smoke test
+
+```bash
+V=$($D/venv.sh)
+$V/bin/python -I $D/shoot.py --out "$OUT" /campaigns/ /campaigns/1/            # as warden, 1280x900
+$V/bin/python -I $D/shoot.py --user ann --phone --dark --out "$OUT" /users/ann/characters/ada-vell/
+```
+
+- `--phone` is 390x844 touch at 2x. `--dark` turns on the site's own switch (localStorage `darkMode`,
+  which puts `body.dark-mode` on the page). `--full` takes the whole page, and `--element .navbar` takes one element (use it for PR crops, not `sips`). `--user ''` stays logged out.
+- Each page gets a status line. `FAIL` means a JS error, a failed request, HTTP >= 400 or **horizontal overflow**
+  (the page is wider than the viewport, the most common mobile bug here). The exit code is 1 if any page failed.
+- Files are named `<path-slug>[-m][-dark].png`. **Open them with Read and look.** A clean run doesn't mean the layout is right.
+- Known noise, already filtered: `flask run` can't open a Socket.IO WebSocket ("Invalid frame header"),
+  so live updates fall back to polling. Live features still work, just a little slower.
+
+For interactions (open a dialog, drag, type, hover), write a short Playwright script next to the screenshots
+and base it on `shoot.py`: log in, `goto`, act, screenshot. Prefer stable ids and classes from the
+templates over text, because the UI is translated. Check several users at once with separate browser contexts
+(Warden in one, a player in another) when the feature crosses roles, such as reveals, party items or rolls.
+
+Quick HTTP checks without a browser: log in with curl. Take `csrf_token` from `/login` into a cookie jar,
+then POST `email` and `password`. Form posts need that page's `csrf_token` too.
+
+## Before and after screenshots
+
+Take "before" shots from the base branch with the same paths and flags. Either stash or check out `main`
+while the site runs (it reloads), or start a second site on `main` in a worktree with `KW_PORT=8001`.
+Then switch back. Keep the pairs in one folder in the scratchpad. kettlewright-pr explains how to host them.
+
+## Gotchas
+
+- The app needs to run from the repo root (relative paths); the scripts handle that.
+- To test a migration's downgrade, copy `dev.sqlite`, point `SQLALCHEMY_DATABASE_URI` at the copy,
+  then `flask db downgrade <prev>` and `flask db upgrade`. Never do it on the only seeded copy.
+- Production runs gunicorn with gevent (`wsgi:application`). Socket.IO behavior (rooms, broadcast to
+  the roller) differs from `flask run`, so check live features in a unit test too.
