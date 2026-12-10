@@ -9,9 +9,11 @@ Everything persistent lives in `~/.cache/kettlewright-dev/`, not the scratchpad,
 `venv/` (shared with kettlewright-test) and `site/` (`dev.sqlite`, `server.log`, `pid`).
 Scripts are in `.claude/skills/kettlewright-dev/scripts/` (fork only). Run them from the repo root.
 
-There is no pipenv on this machine and the repo has no venv. Don't make one per session:
-`scripts/venv.sh` prints the shared venv path and reinstalls only when `requirements.txt` changes
-(it also installs pytest, pytest-xdist and playwright).
+Don't make a venv per session (or `uv sync` into the repo's `.venv`): `scripts/venv.sh` prints the shared
+venv path and reinstalls only when the dependencies change. On branches with `uv.lock` it runs
+`uv sync --frozen` into it (dev group included: pytest, ruff, mypy; Python from `.python-version`, as CI),
+using the `uv` on PATH or a private copy in `~/.cache/kettlewright-dev/uv/`. Older branches with only
+`requirements.txt` get pip, as before. Either way it adds playwright for screenshots.
 
 ## Start the site
 

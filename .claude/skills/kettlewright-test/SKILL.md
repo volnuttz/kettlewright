@@ -5,9 +5,9 @@ description: Run and write tests for the Kettlewright repo (Flask + Jinja + HTMX
 
 # Kettlewright: tests
 
-CI (`.github/workflows/tests.yml`) runs two jobs on every PR to `main`:
-`python -m pytest -n auto` on Python 3.11, and `node --test 'tests/js/**/*.test.mjs'` on Node 24.
-Both must pass. Locally they take about 17s and 15s.
+CI (`.github/workflows/tests.yml`) runs three jobs on every PR to `main`: `uv run --frozen pytest -n auto`
+on Python 3.11 (from `uv.lock`), `node --test 'tests/js/**/*.test.mjs'` on Node 24, and lint (below).
+All must pass. Locally the tests take about 17s and 15s.
 
 ```bash
 V=$(.claude/skills/kettlewright-dev/scripts/venv.sh)        # shared venv, built once
@@ -17,7 +17,15 @@ node --test 'tests/js/**/*.test.mjs'                           # all JS (prints 
 node --test tests/js/own_rolls.test.mjs
 ```
 
-Locally Python is 3.14 and CI uses 3.11, so don't use syntax newer than 3.11.
+The shared venv uses Python 3.11 like CI (`.python-version`; uv downloads it if needed).
+
+Lint, as the CI lint job runs it (`npm ci` once for ESLint and Prettier):
+
+```bash
+$V/bin/ruff check . && $V/bin/ruff format --check .     # `$V/bin/ruff format .` fixes formatting
+$V/bin/mypy                                              # kettlewright/ and app/models/types.py so far
+npm run lint && npm run format:check                     # ESLint; Prettier (JS only; `npm run format` fixes)
+```
 To see whether a failure is new: `git stash`, rerun that one test, `git stash pop`.
 
 ## What to test
