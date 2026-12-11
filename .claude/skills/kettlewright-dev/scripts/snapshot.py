@@ -42,6 +42,8 @@ def normalize(text: str) -> str:
 
 def crawl() -> dict[str, dict]:
     os.environ.setdefault('SECRET_KEY', 'dev-only-secret')
+    for name in ('FLASK_DEBUG', 'FLASK_ENV'):  # the Codespace sets FLASK_DEBUG=1; production runs without it
+        os.environ.pop(name, None)
     os.environ.update(USE_REDIS='False', REQUIRE_SIGNUP_CODE='False', USE_CAPTCHA='False', LOCAL_FEATURE_ACCESS='1',
                       BASE_URL='http://localhost', MAIL_SERVER='localhost', MAIL_PORT='25', MAIL_USE_TLS='0')
     with tempfile.TemporaryDirectory() as tmp:

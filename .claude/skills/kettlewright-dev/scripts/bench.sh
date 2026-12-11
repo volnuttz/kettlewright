@@ -12,6 +12,7 @@ PATHS=("$@"); [ ${#PATHS[@]} -gt 0 ] || PATHS=(/ /campaigns/ /campaigns/1/ /user
   /users/ann/characters/ada-vell/ /tools/ /guide/ /api/v1/monsters /api/v1/tables /api/v1/characters/random /static/dist/css/style.css)
 [ -f "$SITE/dev.sqlite" ] || { echo "no dev database: run devsite.sh start first" >&2; exit 1; }
 cd "$REPO"
+unset FLASK_DEBUG FLASK_ENV  # the Codespace sets FLASK_DEBUG=1; production runs without it
 export SECRET_KEY=dev-only-secret SQLALCHEMY_DATABASE_URI=sqlite:///$SITE/dev.sqlite BASE_URL=http://127.0.0.1:$PORT \
   LOCAL_FEATURE_ACCESS=1 USE_REDIS=False REQUIRE_SIGNUP_CODE=False USE_CAPTCHA=False MAIL_SERVER=localhost MAIL_PORT=25 MAIL_USE_TLS=0
 PYTHONPATH=$SK:$REPO "$V/bin/gunicorn" -k gevent -w "${WORKERS:-1}" -b 127.0.0.1:$PORT --timeout 120 ${GUNICORN_ARGS:-} \
