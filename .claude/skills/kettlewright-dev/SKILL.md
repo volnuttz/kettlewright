@@ -70,6 +70,27 @@ Take "before" shots from the base branch with the same paths and flags. Either s
 while the site runs (it reloads), or start a second site on `main` in a worktree with `KW_PORT=8001`.
 Then switch back. Keep the pairs in one folder in the scratchpad. kettlewright-pr explains how to host them.
 
+## Performance: timings, memory and behavior snapshots
+
+For performance work, measure before and after on the seeded database, and prove the pages are unchanged.
+
+```bash
+$D/bench.sh                       # 20 runs of the main pages, production-like (gunicorn, gevent, WORKERS=1)
+$D/bench.sh 50 /tools/ /campaigns/1/          # chosen pages; GUNICORN_ARGS=--preload WORKERS=2 to compare setups
+PYTHONPATH=. $V/bin/python $D/snapshot.py record before-<topic>     # before changing anything (about 2.5 minutes)
+PYTHONPATH=. $V/bin/python $D/snapshot.py compare before-<topic>    # after each change: must say "0 differ"
+```
+- bench.sh serves the app through `wsgi_measure.py`, which adds `X-Queries`, `X-Query-Ms`, `X-Total-Ms` and
+  `X-Top-Queries` headers: a query repeated dozens of times in the top column is an N+1 loop. It prints the
+  median and p90 per page, then each gunicorn process's RSS and PSS (PSS counts shared pages once).
+- snapshot.py crawls about 1,100 pages (each seeded user; the Warden also in Spanish and German) on a fresh copy
+  of the dev database, twice, and masks lines that differed between the runs. Saved in
+  `~/.cache/kettlewright-dev/snapshots/`. It ignores CSRF tokens and query strings on `/static/` URLs.
+- Record the snapshot from the base branch before the first change. A difference after a change is either a bug
+  or an intended change; say which in the PR.
+- In-process profiling of one page: cProfile around `app.test_client().get(path)` after a warm-up request,
+  logged in as in snapshot.py; sort by cumulative time and filter to `app/`, `kettlewright/` and `system/`.
+
 ## Gotchas
 
 - The app needs to run from the repo root (relative paths); the scripts handle that.
