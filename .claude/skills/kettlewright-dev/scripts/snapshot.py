@@ -26,13 +26,39 @@ HOME = Path(os.environ.get('KW_HOME', Path.home() / '.cache/kettlewright-dev'))
 SEED_DB = HOME / 'site/dev.sqlite'
 STORE = HOME / 'snapshots'
 MAX_PAGES = int(os.environ.get('SNAPSHOT_MAX_PAGES', '220'))  # per user and language
-VISITS = [('warden', 'en'), ('warden', 'es'), ('warden', 'de'), ('ann', 'en'), ('bob', 'en'), ('cara', 'en'), ('', 'en')]
-START = ['/', '/campaigns/', '/users/{u}/characters/', '/users/{u}/parties/', '/tools/', '/tools/map/', '/guide/',
-         '/api/v1/', '/api/v1/monsters', '/api/v1/tables', '/api/v1/backgrounds', '/about', '/profile']
-SKIP = re.compile(r'logout|delete|remove|random|/roll|reload-page|select-language|/static/|/socket\.io|leave|reset|'
-                  r'cancel|/export|/print|\.pdf|mailto:|javascript:|/oauth|/discord/', re.I)
-CSRF = re.compile(r'(name="csrf_token"[^>]*value=")[^"]+|(value=")[^"]+("[^>]*name="csrf_token")|'
-                  r'("csrf_token":\s*")[^"]+|(<meta name="csrf-token" content="|data-csrf=")[^"]+')
+VISITS = [
+    ('warden', 'en'),
+    ('warden', 'es'),
+    ('warden', 'de'),
+    ('ann', 'en'),
+    ('bob', 'en'),
+    ('cara', 'en'),
+    ('', 'en'),
+]
+START = [
+    '/',
+    '/campaigns/',
+    '/users/{u}/characters/',
+    '/users/{u}/parties/',
+    '/tools/',
+    '/tools/map/',
+    '/guide/',
+    '/api/v1/',
+    '/api/v1/monsters',
+    '/api/v1/tables',
+    '/api/v1/backgrounds',
+    '/about',
+    '/profile',
+]
+SKIP = re.compile(
+    r'logout|delete|remove|random|/roll|reload-page|select-language|/static/|/socket\.io|leave|reset|'
+    r'cancel|/export|/print|\.pdf|mailto:|javascript:|/oauth|/discord/',
+    re.I,
+)
+CSRF = re.compile(
+    r'(name="csrf_token"[^>]*value=")[^"]+|(value=")[^"]+("[^>]*name="csrf_token")|'
+    r'("csrf_token":\s*")[^"]+|(<meta name="csrf-token" content="|data-csrf=")[^"]+'
+)
 STATIC_QUERY = re.compile(r'(/static/[^"\'?\s)]+)\?[^"\'\s)]*')
 
 
@@ -45,8 +71,16 @@ def crawl() -> dict[str, dict]:
     os.environ.setdefault('SECRET_KEY', 'dev-only-secret')
     for name in ('FLASK_DEBUG', 'FLASK_ENV'):  # the Codespace sets FLASK_DEBUG=1; production runs without it
         os.environ.pop(name, None)
-    os.environ.update(USE_REDIS='False', REQUIRE_SIGNUP_CODE='False', USE_CAPTCHA='False', LOCAL_FEATURE_ACCESS='1',
-                      BASE_URL='http://localhost', MAIL_SERVER='localhost', MAIL_PORT='25', MAIL_USE_TLS='0')
+    os.environ.update(
+        USE_REDIS='False',
+        REQUIRE_SIGNUP_CODE='False',
+        USE_CAPTCHA='False',
+        LOCAL_FEATURE_ACCESS='1',
+        BASE_URL='http://localhost',
+        MAIL_SERVER='localhost',
+        MAIL_PORT='25',
+        MAIL_USE_TLS='0',
+    )
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / 'dev.sqlite'
         shutil.copy(SEED_DB, db)
@@ -61,8 +95,11 @@ def crawl() -> dict[str, dict]:
             if user:
                 html = client.get('/login').get_data(as_text=True)
                 token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', html) or re.search(
-                    r'value="([^"]+)"[^>]*name="csrf_token"', html)
-                client.post('/login', data={'csrf_token': token[1], 'email': f'{user}@example.com', 'password': 'password'})
+                    r'value="([^"]+)"[^>]*name="csrf_token"', html
+                )
+                client.post(
+                    '/login', data={'csrf_token': token[1], 'email': f'{user}@example.com', 'password': 'password'}
+                )
             client.get(f'/?lang={lang}')  # remembered in the kw_lang cookie
             queue = [p.format(u=user or 'warden') for p in START]
             seen: set[str] = set()
@@ -74,7 +111,11 @@ def crawl() -> dict[str, dict]:
                 response = client.get(path)
                 kind = response.mimetype or ''
                 body = response.get_data()
-                text = normalize(body.decode('utf-8', 'replace')) if kind.startswith(('text/', 'application/json')) else None
+                text = (
+                    normalize(body.decode('utf-8', 'replace'))
+                    if kind.startswith(('text/', 'application/json'))
+                    else None
+                )
                 pages[f'{user or "-"} {lang} {path}'] = {
                     'status': response.status_code,
                     'type': kind,
@@ -115,8 +156,10 @@ def main() -> int:
         path.write_text(json.dumps({'pages': first, 'noise': noise}))
         varying = sum(1 for v in noise.values() if v is None)
         masked = sum(len(v) for v in noise.values() if v)
-        print(f'Recorded {len(first)} pages to {path}: {masked} noisy lines masked, {varying} pages that vary in shape '
-              f'(compared by status only), {len(set(first) ^ set(second))} pages seen in only one run.')
+        print(
+            f'Recorded {len(first)} pages to {path}: {masked} noisy lines masked, {varying} pages that vary in shape '
+            f'(compared by status only), {len(set(first) ^ set(second))} pages seen in only one run.'
+        )
         return 0
     saved = json.loads(path.read_text())
     before, noise, now = saved['pages'], saved['noise'], crawl()
@@ -127,7 +170,9 @@ def main() -> int:
             continue
         a, b = before[key], now[key]
         if (a['status'], a['type'], a['location']) != (b['status'], b['type'], b['location']):
-            problems.append(f'{key}: {a["status"]} {a["type"]} {a["location"]} -> {b["status"]} {b["type"]} {b["location"]}')
+            problems.append(
+                f'{key}: {a["status"]} {a["type"]} {a["location"]} -> {b["status"]} {b["type"]} {b["location"]}'
+            )
             continue
         skip = noise.get(key, [])
         if skip is None:
@@ -139,25 +184,36 @@ def main() -> int:
         if len(a['lines']) != len(b['lines']):
             # Lines moved, so the noise mask (by line number) can't be applied as is: diff, then drop the changes
             # that only replace noisy lines one for one.
-            old, new, noisy = [normalize(line) for line in a['lines']], [normalize(line) for line in b['lines']], set(skip)
-            hunks = [(op, i1, i2, j1, j2) for op, i1, i2, j1, j2
-                     in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
-                     if op != 'equal' and not (op == 'replace' and i2 - i1 == j2 - j1 and noisy.issuperset(range(i1, i2)))]
+            old, new, noisy = (
+                [normalize(line) for line in a['lines']],
+                [normalize(line) for line in b['lines']],
+                set(skip),
+            )
+            hunks = [
+                (op, i1, i2, j1, j2)
+                for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
+                if op != 'equal' and not (op == 'replace' and i2 - i1 == j2 - j1 and noisy.issuperset(range(i1, i2)))
+            ]
             if hunks:
                 removed = sum(i2 - i1 for _, i1, i2, _, _ in hunks)
                 added = sum(j2 - j1 for _, _, _, j1, j2 in hunks)
-                _, i1, i2, j1, j2 = next((h for h in hunks if any(line.strip() for line in old[h[1]:h[2]] + new[h[3]:h[4]])),
-                                         hunks[0])
+                _, i1, i2, j1, j2 = next(
+                    (h for h in hunks if any(line.strip() for line in old[h[1] : h[2]] + new[h[3] : h[4]])), hunks[0]
+                )
                 shown = [f'    - {line.strip()[:160]}' for line in old[i1:i2] if line.strip()][:3]
                 shown += [f'    + {line.strip()[:160]}' for line in new[j1:j2] if line.strip()][:3]
-                problems.append(f'{key}: {len(a["lines"])} lines -> {len(b["lines"])} (-{removed} +{added} in '
-                                f'{len(hunks)} places); first:\n' + '\n'.join(shown))
+                problems.append(
+                    f'{key}: {len(a["lines"])} lines -> {len(b["lines"])} (-{removed} +{added} in '
+                    f'{len(hunks)} places); first:\n' + '\n'.join(shown)
+                )
             continue
         diffs = [i for i, (x, y) in enumerate(zip(a['lines'], b['lines'])) if x != y and i not in set(skip)]
         if diffs:
             i = diffs[0]
-            problems.append(f'{key}: {len(diffs)} lines differ; first at line {i + 1}:\n'
-                            f'    - {a["lines"][i][:160]}\n    + {b["lines"][i][:160]}')
+            problems.append(
+                f'{key}: {len(diffs)} lines differ; first at line {i + 1}:\n'
+                f'    - {a["lines"][i][:160]}\n    + {b["lines"][i][:160]}'
+            )
     print(f'Compared {len(now)} pages with snapshot "{name}" ({len(before)} recorded): {len(problems)} differ.')
     for problem in problems:
         print(f'- {problem}')

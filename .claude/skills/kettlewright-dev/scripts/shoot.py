@@ -7,6 +7,7 @@ failed requests, and horizontal overflow (page wider than the viewport). Exit co
 any page had a problem, so it doubles as a smoke test. Desktop is 1280x900; --phone is
 390x844 touch. Run with the kettlewright venv's python (venv.sh prints it).
 """
+
 import argparse
 import re
 import sys
@@ -24,13 +25,17 @@ ap.add_argument('--full', action='store_true', help='full-page screenshots')
 ap.add_argument('--element', help='screenshot only the first element matching this CSS selector (e.g. .navbar)')
 ap.add_argument('--base', default='http://127.0.0.1:8000')
 a = ap.parse_args()
-out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+out = Path(a.out)
+out.mkdir(parents=True, exist_ok=True)
 suffix = ('-m' if a.phone else '') + ('-dark' if a.dark else '')
 bad = False
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    opts = dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2) \
-        if a.phone else dict(viewport={'width': 1280, 'height': 900})
+    opts = (
+        dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
+        if a.phone
+        else dict(viewport={'width': 1280, 'height': 900})
+    )
     ctx = browser.new_context(color_scheme='dark' if a.dark else 'light', **opts)
     if a.dark:  # The site's own switch: localStorage darkMode -> body.dark-mode (base.html).
         ctx.add_init_script("localStorage.setItem('darkMode', 'true')")
@@ -38,8 +43,14 @@ with sync_playwright() as p:
     problems = []
     # flask run (werkzeug) cannot upgrade Socket.IO to a WebSocket; it falls back to polling. Not a bug.
     noise = ('socket.io/?EIO', 'Invalid frame header')
-    page.on('console', lambda m: problems.append(f'console: {m.text[:200]}')
-            if m.type == 'error' and not any(n in m.text for n in noise) else None)
+    page.on(
+        'console',
+        lambda m: (
+            problems.append(f'console: {m.text[:200]}')
+            if m.type == 'error' and not any(n in m.text for n in noise)
+            else None
+        ),
+    )
     page.on('pageerror', lambda e: problems.append(f'js error: {str(e)[:200]}'))
     page.on('requestfailed', lambda r: problems.append(f'failed: {r.url[:120]}'))
     if a.user:

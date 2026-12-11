@@ -3,10 +3,11 @@
 # Runs gunicorn as entrypoint.sh does (gevent, WORKERS) on the seeded dev database, with
 # wsgi_measure.py's counters, times the pages, then prints each gunicorn process's memory.
 #   bench.sh [runs] [path...]     defaults: 20 runs of the pages below; PORT=8001, WORKERS=1
-# GUNICORN_ARGS adds or overrides flags (e.g. GUNICORN_ARGS=--preload to compare).
+# GUNICORN_ARGS adds or overrides flags (e.g. GUNICORN_ARGS=--preload to compare); KW_VENV runs another venv
+# (e.g. one on a newer Python, made with UV_PROJECT_ENVIRONMENT=... uv sync --frozen --python 3.13).
 set -euo pipefail
 SK=$(cd "$(dirname "$0")" && pwd); REPO=$(git rev-parse --show-toplevel)
-V=$("$SK/venv.sh" "$REPO"); SITE=${KW_HOME:-$HOME/.cache/kettlewright-dev}/site
+V=${KW_VENV:-$("$SK/venv.sh" "$REPO")}; SITE=${KW_HOME:-$HOME/.cache/kettlewright-dev}/site
 PORT=${PORT:-8001}; RUNS=${1:-20}; shift || true
 PATHS=("$@"); [ ${#PATHS[@]} -gt 0 ] || PATHS=(/ /campaigns/ /campaigns/1/ /users/warden/parties/ /users/warden/parties/twin-lakes/
   /users/ann/characters/ada-vell/ /tools/ /guide/ /api/v1/monsters /api/v1/tables /api/v1/characters/random /static/dist/css/style.css)
