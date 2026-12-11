@@ -12,6 +12,7 @@ Query strings on /static/ URLs are ignored (cache busting), and so are CSRF toke
 
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import re
@@ -31,7 +32,7 @@ START = ['/', '/campaigns/', '/users/{u}/characters/', '/users/{u}/parties/', '/
 SKIP = re.compile(r'logout|delete|remove|random|/roll|reload-page|select-language|/static/|/socket\.io|leave|reset|'
                   r'cancel|/export|/print|\.pdf|mailto:|javascript:|/oauth|/discord/', re.I)
 CSRF = re.compile(r'(name="csrf_token"[^>]*value=")[^"]+|(value=")[^"]+("[^>]*name="csrf_token")|'
-                  r'("csrf_token":\s*")[^"]+|(<meta name="csrf-token" content=")[^"]+')
+                  r'("csrf_token":\s*")[^"]+|(<meta name="csrf-token" content="|data-csrf=")[^"]+')
 STATIC_QUERY = re.compile(r'(/static/[^"\'?\s)]+)\?[^"\'\s)]*')
 
 
@@ -136,10 +137,21 @@ def main() -> int:
                 problems.append(f'{key}: {a["bytes"]} bytes -> {b["bytes"]}')
             continue
         if len(a['lines']) != len(b['lines']):
-            first = next((i for i, (x, y) in enumerate(zip(a['lines'], b['lines'])) if x != y), min(len(a['lines']), len(b['lines'])))
-            problems.append(f'{key}: {len(a["lines"])} lines -> {len(b["lines"])}; first difference at line {first + 1}:\n'
-                            f'    - {a["lines"][first][:160] if first < len(a["lines"]) else ""}\n'
-                            f'    + {b["lines"][first][:160] if first < len(b["lines"]) else ""}')
+            # Lines moved, so the noise mask (by line number) can't be applied as is: diff, then drop the changes
+            # that only replace noisy lines one for one.
+            old, new, noisy = [normalize(line) for line in a['lines']], [normalize(line) for line in b['lines']], set(skip)
+            hunks = [(op, i1, i2, j1, j2) for op, i1, i2, j1, j2
+                     in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
+                     if op != 'equal' and not (op == 'replace' and i2 - i1 == j2 - j1 and noisy.issuperset(range(i1, i2)))]
+            if hunks:
+                removed = sum(i2 - i1 for _, i1, i2, _, _ in hunks)
+                added = sum(j2 - j1 for _, _, _, j1, j2 in hunks)
+                _, i1, i2, j1, j2 = next((h for h in hunks if any(line.strip() for line in old[h[1]:h[2]] + new[h[3]:h[4]])),
+                                         hunks[0])
+                shown = [f'    - {line.strip()[:160]}' for line in old[i1:i2] if line.strip()][:3]
+                shown += [f'    + {line.strip()[:160]}' for line in new[j1:j2] if line.strip()][:3]
+                problems.append(f'{key}: {len(a["lines"])} lines -> {len(b["lines"])} (-{removed} +{added} in '
+                                f'{len(hunks)} places); first:\n' + '\n'.join(shown))
             continue
         diffs = [i for i, (x, y) in enumerate(zip(a['lines'], b['lines'])) if x != y and i not in set(skip)]
         if diffs:
