@@ -6,7 +6,7 @@ description: Run and write tests for the Kettlewright repo (Flask + Jinja + HTMX
 # Kettlewright: tests
 
 CI (`.github/workflows/tests.yml`) runs three jobs on every PR to `main`: `uv run --frozen pytest -n auto`
-on Python 3.11 (from `uv.lock`), `node --test 'tests/js/**/*.test.mjs'` on Node 24, and lint (below).
+on Python 3.13 (`.python-version`, `uv.lock`), `node --test 'tests/js/**/*.test.mjs'` on Node 24, and lint (below).
 All must pass. Locally the tests take about 17s and 15s.
 
 ```bash
@@ -17,7 +17,7 @@ node --test 'tests/js/**/*.test.mjs'                           # all JS (prints 
 node --test tests/js/own_rolls.test.mjs
 ```
 
-The shared venv uses Python 3.11 like CI (`.python-version`; uv downloads it if needed).
+The shared venv uses Python 3.13 like CI and the Docker image (`.python-version`; uv downloads it if needed).
 
 Lint, as the CI lint job runs it (`npm ci` once for ESLint and Prettier):
 
