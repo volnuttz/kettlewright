@@ -15,7 +15,7 @@ export FLASK_APP=app:application USE_FLASK=True SECRET_KEY=dev-only-secret \
   LOCAL_FEATURE_ACCESS=1 USE_REDIS=False REQUIRE_SIGNUP_CODE=False USE_CAPTCHA=False \
   MAIL_SERVER=localhost MAIL_PORT=25 MAIL_USE_TLS=0
 running() { [ -f "$SITE/pid" ] && kill -0 "$(cat "$SITE/pid")" 2>/dev/null; }
-stop() { if running; then kill "$(cat "$SITE/pid")"; sleep 1; fi; rm -f "$SITE/pid"; lsof -ti tcp:$PORT -sTCP:LISTEN | xargs kill 2>/dev/null || true; }
+stop() { if running; then kill "$(cat "$SITE/pid")"; sleep 1; fi; rm -f "$SITE/pid"; { command -v lsof >/dev/null && lsof -ti tcp:$PORT -sTCP:LISTEN | xargs -r kill 2>/dev/null; } || fuser -k $PORT/tcp 2>/dev/null || true; }
 start() {
   if running; then echo "already running: http://127.0.0.1:$PORT (pid $(cat "$SITE/pid"))"; return; fi
   cd "$REPO"

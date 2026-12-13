@@ -6,7 +6,8 @@ description: Run and write tests for the Kettlewright repo (Flask + Jinja + HTMX
 # Kettlewright: tests
 
 CI (`.github/workflows/tests.yml`) runs three jobs on every PR to `main`: `uv run --frozen pytest -n auto`
-on Python 3.11 (from `uv.lock`), `node --test 'tests/js/**/*.test.mjs'` on Node 24, and lint (below).
+on the Python in `.python-version` (deps from `uv.lock`), `node --test 'tests/js/**/*.test.mjs'` on Node 24, and
+lint (below).
 All must pass. Locally the tests take about 17s and 15s.
 
 ```bash
@@ -17,7 +18,14 @@ node --test 'tests/js/**/*.test.mjs'                           # all JS (prints 
 node --test tests/js/own_rolls.test.mjs
 ```
 
-The shared venv uses Python 3.11 like CI (`.python-version`; uv downloads it if needed).
+The shared venv uses the Python in `.python-version`, like CI and the Docker image (uv downloads it if needed).
+
+**Node, by environment:**
+- **Claude Code on the web:** Node 22 is the default and Node 24 (CI's) is at `/opt/node24/bin`, so run
+  `export PATH=/opt/node24/bin:$PATH` first.
+- **Codespace:** no node on PATH. Use Playwright's bundled one:
+  `N=$(ls -d $V/lib/python*/site-packages/playwright/driver/node); $N --test 'tests/js/**/*.test.mjs'`.
+  For ESLint and Prettier there, `npm ci` needs npm: install Node, or leave lint to CI and say so.
 
 Lint, as the CI lint job runs it (`npm ci` once for ESLint and Prettier):
 

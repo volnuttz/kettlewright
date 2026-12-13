@@ -9,6 +9,7 @@ any page had a problem, so it doubles as a smoke test. Desktop is 1280x900; --ph
 """
 import argparse
 import re
+import os
 import sys
 from pathlib import Path
 
@@ -28,7 +29,8 @@ out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 suffix = ('-m' if a.phone else '') + ('-dark' if a.dark else '')
 bad = False
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    # Claude Code on the web: its preinstalled Chrome (Playwright's own browsers can't be downloaded there).
+    browser = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
     opts = dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2) \
         if a.phone else dict(viewport={'width': 1280, 'height': 900})
     ctx = browser.new_context(color_scheme='dark' if a.dark else 'light', **opts)

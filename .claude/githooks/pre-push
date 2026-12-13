@@ -1,0 +1,41 @@
+#!/bin/sh
+# Installed by .claude/hooks/session-start.sh (fork only).
+# Refuses to push a branch meant for an upstream PR when, compared with upstream/main, it would carry
+# the fork's Claude files (.claude/, CLAUDE.md) or name a third-party game system (.claude/banned-names.txt)
+# in its changes or commit messages. main and pr-assets/* (screenshots) are fork-only and pass.
+# A deliberately fork-only branch: KW_FORK_ONLY=1 git push ...
+[ "${KW_FORK_ONLY:-}" = 1 ] && exit 0
+top=$(git rev-parse --show-toplevel)
+names="$top/.claude/banned-names.txt"
+base=refs/remotes/upstream/main
+if ! git rev-parse -q --verify "$base" >/dev/null; then
+  echo "pre-push: no upstream/main to compare with (git remote add upstream https://github.com/yochaigal/kettlewright.git && git fetch upstream main)" >&2
+  exit 1
+fi
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue                     # a deletion
+  case "$remote_ref" in refs/heads/main | refs/heads/pr-assets/*) continue ;; esac
+  branch=${remote_ref#refs/heads/}
+  claude=$(git diff --name-only "$base...$local_sha" -- .claude CLAUDE.md AGENTS.md)
+  if [ -n "$claude" ]; then
+    echo "pre-push: $branch carries the fork's Claude files, which must not reach upstream:" >&2
+    echo "$claude" | sed 's/^/  /' >&2
+    status=1
+  fi
+  if [ -f "$names" ]; then
+    pattern=$(grep -v '^#' "$names" | grep -v '^$' | paste -sd'|' -)
+    if [ -n "$pattern" ]; then
+      found=$( { git diff "$base...$local_sha" -U0 -- . ':!.claude' | grep '^+' | grep -v '^+++'; \
+                 git log --format=%B "$base..$local_sha"; } | grep -inE "$pattern" | head -5)
+      if [ -n "$found" ]; then
+        echo "pre-push: $branch names a third-party game system (see .claude/CLAUDE.md):" >&2
+        echo "$found" | sed 's/^/  /' >&2
+        status=1
+      fi
+    fi
+  fi
+done
+[ $status = 0 ] || echo "pre-push: refused. Fix the branch, or KW_FORK_ONLY=1 for a branch that never goes upstream." >&2
+exit $status

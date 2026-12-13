@@ -6,13 +6,36 @@ description: Branch, commit and open pull requests for Kettlewright the way this
 # Kettlewright: branches, commits and PRs
 
 Remotes: `origin` = fork `volnuttz/kettlewright` (push here); `upstream` = `yochaigal/kettlewright` (PRs go here).
-Always pass `--repo yochaigal/kettlewright` to `gh pr` commands. Without it, gh targets the fork.
+The SessionStart hook adds `upstream` and fetches its main when a session starts.
+
+**GitHub CLI, by environment** (see .claude/CLAUDE.md, "Environments"):
+- **Codespace:** `env -u GITHUB_TOKEN gh ... --repo yochaigal/kettlewright`. The Codespace token only reaches the
+  fork, and without `--repo` gh targets the fork.
+- **Claude Code on the web:** `gh pr` and `gh issue` fail (the GitHub proxy blocks GraphQL), and the REST API may
+  refuse upstream. Read public data with `curl` from api.github.com instead (no token: 60 requests an hour), and
+  open PRs as described in "Open the PR" below.
+
+## Read the issue
+
+```bash
+gh issue view <N> --repo yochaigal/kettlewright --comments                       # Codespace (env -u GITHUB_TOKEN)
+curl -s https://api.github.com/repos/yochaigal/kettlewright/issues/<N> | jq -r '.title, .body'          # cloud
+curl -s https://api.github.com/repos/yochaigal/kettlewright/issues/<N>/comments | jq -r '.[] | .user.login + ": " + .body'
+```
+Screenshots in issues (`github.com/user-attachments/...`) need a GitHub login. In a Codespace, fetch them with
+`curl -L -H "Authorization: token $(env -u GITHUB_TOKEN gh auth token)"`. In the cloud they may not load:
+ask the user what they show rather than guessing.
 
 ## Start work
 
 ```bash
 git fetch -q upstream main && git switch -c <branch> upstream/main
 ```
+The branch doesn't track `.claude/`. The `post-checkout` hook puts the fork's copy back as ignored files,
+so the skills keep working, and the `pre-push` hook refuses a push that would carry it (or a banned game system
+name) upstream. Never merge or cherry-pick the fork's `main` into a PR branch. Several commits from another
+branch: cherry-pick them one by one (`git cherry-pick <sha>`; it has no `-q`), and drop any `.claude/` part
+(`git cherry-pick -n`, then `git restore --staged --worktree .claude`).
 Branch names are `issue-476` or `issues-482-483-488` for issue work, or a short kebab topic (`sheet-party-ui`).
 Don't reuse a branch whose PR has been merged; start a new one. Bring in later upstream changes by merging
 `upstream/main` into the branch (the project's history shows merges, not rebases).
@@ -53,6 +76,7 @@ markdown table.
 
 Look at the shape of recent ones first:
 `gh pr list --repo yochaigal/kettlewright --author volnuttz --state merged --limit 3 --json body -q '.[].body'`
+(cloud: `curl -s 'https://api.github.com/repos/yochaigal/kettlewright/pulls?state=closed&per_page=10' | jq -r '.[] | select(.user.login=="volnuttz") | .title, .body' | head -80`)
 
 - **Title:** like a commit subject. With several changes, join them with `;`, issues at the end.
 - First line: `Closes #N.` for each issue it fully fixes (`Follow-up to #478.` when that fits).
@@ -66,13 +90,24 @@ Look at the shape of recent ones first:
 - No "Test plan" boilerplate. Mention tests only if something notable was covered or could not be.
 - Finish with the attribution line from the session's system reminder.
 
+## Open the PR
+
+Write the body to a file in the scratchpad (not a heredoc with backticks, which gets mangled), then push.
+If the `pre-push` hook refuses, fix the branch: it found `.claude/` files or a banned game system name.
+
 ```bash
 git push -q -u origin <branch>
-gh pr create --repo yochaigal/kettlewright --base main --head volnuttz:<branch> \
+# Codespace:
+env -u GITHUB_TOKEN gh pr create --repo yochaigal/kettlewright --base main --head volnuttz:<branch> \
   --title "..." --body-file "$SCRATCH/pr_body.md"
+# Claude Code on the web (REST; the proxy may refuse a repo the session isn't attached to):
+gh api repos/yochaigal/kettlewright/pulls -f base=main -f head=volnuttz:<branch> -f title="..." \
+  -F body=@"$SCRATCH/pr_body.md" --jq .html_url
 ```
-Write the body to a file in the scratchpad (not a heredoc with backticks, which gets mangled). Update it later
-with `gh pr edit <N> --repo yochaigal/kettlewright --body-file ...`.
+If the cloud call is refused (403), don't look for another way around the proxy. Give the user the
+compare link `https://github.com/yochaigal/kettlewright/compare/main...volnuttz:<branch>?expand=1`,
+the title, and the body in a fenced block to paste. Update a body later with
+`gh pr edit <N> --repo yochaigal/kettlewright --body-file ...` (Codespace), or hand the user the new text.
 
 ## After creating it
 
@@ -81,6 +116,18 @@ gh pr view <N> --repo yochaigal/kettlewright --json closingIssuesReferences -q '
 gh pr checks <N> --repo yochaigal/kettlewright --watch       # Tests (python, javascript) and the Docker build
 gh pr view <N> --repo yochaigal/kettlewright --json mergeable,mergeStateStatus
 ```
+In the cloud, read the same over REST without a token:
+```bash
+curl -s https://api.github.com/repos/yochaigal/kettlewright/pulls/<N> | jq '{state, merged, mergeable, mergeable_state}'
+curl -s "https://api.github.com/repos/yochaigal/kettlewright/commits/$(git rev-parse HEAD)/check-runs" \
+  | jq -r '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'
+```
 GitHub computes `mergeable` lazily, so `UNKNOWN` right after a push is normal. Check again after a moment.
 If it reports `CONFLICTING`, merge `upstream/main` into the branch, fix the conflicts, rerun the tests and push.
 Give the user the PR URL, the checks result and anything still open.
+
+## Clean up
+
+Once a PR is merged, delete its branch and its `pr-assets/<name>` branch on the fork (`git push origin --delete
+...`) and locally. Claude Code on the web can't delete branches (the proxy refuses), so leave a list for the user
+or do it from a Codespace.

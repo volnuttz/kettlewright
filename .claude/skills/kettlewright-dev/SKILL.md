@@ -5,9 +5,13 @@ description: Run and look at the Kettlewright Flask app locally (yochaigal/kettl
 
 # Kettlewright: local dev site
 
-Everything persistent lives in `~/.cache/kettlewright-dev/`, not the scratchpad, so it survives between sessions:
-`venv/` (shared with kettlewright-test) and `site/` (`dev.sqlite`, `server.log`, `pid`).
-Scripts are in `.claude/skills/kettlewright-dev/scripts/` (fork only). Run them from the repo root.
+Everything the site needs lives in `~/.cache/kettlewright-dev/`, not the scratchpad: `venv/` (shared with
+kettlewright-test) and `site/` (`dev.sqlite`, `server.log`, `pid`). In a Codespace it survives between sessions.
+Claude Code on the web starts each session from scratch: the SessionStart hook begins building the venv in the
+background, `venv.sh` waits for it, and `devsite.sh start` seeds a new database. The dev site is a background
+process, so it stops when the cloud VM pauses; run `devsite.sh start` again.
+Scripts are in `.claude/skills/kettlewright-dev/scripts/` (fork only; on PR branches the `post-checkout` hook
+keeps them as ignored files). Run them from the repo root.
 
 Don't make a venv per session (or `uv sync` into the repo's `.venv`): `scripts/venv.sh` prints the shared
 venv path and reinstalls only when the dependencies change. On branches with `uv.lock` it runs
@@ -48,7 +52,7 @@ $V/bin/python -I $D/shoot.py --out "$OUT" /campaigns/ /campaigns/1/            #
 $V/bin/python -I $D/shoot.py --user ann --phone --dark --out "$OUT" /users/ann/characters/ada-vell/
 ```
 
-- `--phone` is 390x844 touch at 2x. `--dark` turns on the site's own switch (localStorage `darkMode`,
+- `--phone` is 390x844 touch at 2x. In the cloud, the browser is the preinstalled Chrome (`$CHROME_PATH`). `--dark` turns on the site's own switch (localStorage `darkMode`,
   which puts `body.dark-mode` on the page). `--full` takes the whole page, and `--element .navbar` takes one element (use it for PR crops, not `sips`). `--user ''` stays logged out.
 - Each page gets a status line. `FAIL` means a JS error, a failed request, HTTP >= 400 or **horizontal overflow**
   (the page is wider than the viewport, the most common mobile bug here). The exit code is 1 if any page failed.

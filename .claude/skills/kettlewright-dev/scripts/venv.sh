@@ -10,6 +10,8 @@ REPO=${1:-$(git rev-parse --show-toplevel)}
 HOME_DIR=${KW_HOME:-$HOME/.cache/kettlewright-dev}
 V=$HOME_DIR/venv
 mkdir -p "$HOME_DIR"
+# One build at a time: the cloud SessionStart hook starts one in the background, and a skill may ask meanwhile.
+exec 9>"$HOME_DIR/venv.lock"; flock 9
 
 sha() { if command -v shasum >/dev/null; then shasum "$@"; else sha1sum "$@"; fi | cut -d' ' -f1; }
 
@@ -26,6 +28,8 @@ uv_bin() {
 
 playwright() {
   "$@" playwright >&2
+  # Claude Code on the web has Chrome (CHROME_PATH) and can't reach Playwright's browser downloads; shoot.py uses it.
+  [ -n "${CHROME_PATH:-}" ] && return
   # Browsers live in the user's ms-playwright cache; a no-op when already there.
   "$V/bin/python" -m playwright install chromium >&2 || echo "playwright browser install failed (screenshots only)" >&2
 }

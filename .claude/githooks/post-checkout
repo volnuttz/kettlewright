@@ -1,0 +1,22 @@
+#!/bin/sh
+# Installed by .claude/hooks/session-start.sh (fork only); the session hook also runs it once at the start.
+# On a branch without .claude/ (a PR branch from upstream/main) the fork main's copy comes back as ignored files,
+# so CLAUDE.md, the skills and their scripts keep working and `git add -A` still leaves them out. On a branch that
+# tracks .claude/ (main) the ignore rule is taken away again, so new skill files can be added there as usual.
+# Run by hand after a `git reset --hard` onto such a branch: "$(git rev-parse --git-path hooks)/post-checkout"
+[ "${3:-1}" = 1 ] || exit 0                                   # branch checkouts only, not file checkouts
+exclude=$(git rev-parse --git-path info/exclude)
+mkdir -p "$(dirname "$exclude")"; touch "$exclude"
+if git cat-file -e HEAD:.claude 2>/dev/null; then            # this branch tracks .claude itself (main)
+  grep -vx '.claude/' "$exclude" > "$exclude.tmp"; mv "$exclude.tmp" "$exclude"
+  exit 0
+fi
+grep -qx '.claude/' "$exclude" || echo '.claude/' >> "$exclude"
+for source in refs/heads/main refs/remotes/origin/main; do
+  if git cat-file -e "$source:.claude" 2>/dev/null; then
+    top=$(git rev-parse --show-toplevel)
+    git archive "$source" .claude | tar -x -C "$top"
+    exit 0
+  fi
+done
+echo "post-checkout: no main with .claude/ to restore it from" >&2

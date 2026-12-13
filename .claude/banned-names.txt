@@ -1,0 +1,4 @@
+# Published game systems other than Cairn that must not be named upstream (.claude/CLAUDE.md).
+# One extended regex per line, matched case-insensitively by .claude/githooks/pre-push.
+m[oö]rk ?borg
+shadowdark
