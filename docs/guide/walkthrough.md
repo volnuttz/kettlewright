@@ -27,7 +27,7 @@ More in [Campaigns and adventures](campaigns.md#start-a-campaign).
 ## 3. Add an adventure (Warden)
 
 On the campaign page, open the **Marketplace** and click **Add** on an adventure. Or click
-**New adventure** to write your own.
+**New adventure** to write your own, or **Upload** to add one you have as a file.
 
 > 🎬 Recording coming soon: adding an adventure from the Marketplace.
 <!-- recording: videos/add-adventure.webm -->
@@ -104,7 +104,7 @@ More in [Whiteboard](whiteboard.md).
 
 ## 11. Roll up something new (Warden)
 
-In **tools**, roll a dungeon, a monster or a relic. **Save to a module** keeps it in your adventure.
+In **tools**, roll a dungeon, a monster or a relic. **Save to an adventure** keeps it in your adventure.
 
 > 🎬 Recording coming soon: generating a dungeon and saving it.
 <!-- recording: videos/tools.webm -->

@@ -69,7 +69,7 @@ def import_archive() -> ResponseReturnValue:
             )
             target = module.campaign if module is not None else campaign_for(request.form.get('target_campaign'))
             if target is None:
-                abort(400, 'Choose the campaign to add this module to.')
+                abort(400, 'Choose the campaign to add this adventure to.')
             claimed = (
                 CampaignImport.query.filter_by(id=batch.id, owner_id=current_user.id, consumed=False)
                 .filter(CampaignImport.created_at >= cutoff)
@@ -113,7 +113,7 @@ def import_archive() -> ResponseReturnValue:
                 if stem.lower().endswith(suffix):
                     stem = stem[: -len(suffix)]
                     break
-            preview['name'] = stem[:200] or 'Imported module'
+            preview['name'] = stem[:200] or 'Imported adventure'
         if preview and not preview['errors']:
             preview_id = uuid4().hex
             # Keep staging bounded; expired previews never contain library records.
@@ -154,6 +154,27 @@ def import_example() -> ResponseReturnValue:
     return send_file(stream, mimetype='application/zip', as_attachment=True, download_name='module-example.zip')
 
 
+# The format guide shows these files of the example module, the same that the download holds.
+GUIDE_EXAMPLES = {
+    'module': 'module.md',
+    'article': 'articles/mara-the-ferryman.md',
+    'background': 'backgrounds/tidewatcher.md',
+    'items': 'items/abbey-relics.md',
+    'monsters': 'monsters/bestiary.md',
+    'jobs': 'jobs/missions.md',
+}
+
+
+@campaigns.route('/materials/format')
+def format_guide() -> ResponseReturnValue:
+    """How to write each part of a module in Markdown, with the example module's files."""
+    from pathlib import Path
+
+    examples = Path(cast(str, current_app.static_folder)) / 'examples' / 'module'
+    files = {key: (name, (examples / name).read_text(encoding='utf-8')) for key, name in GUIDE_EXAMPLES.items()}
+    return render_template('campaigns/format_guide.html', examples=files)
+
+
 @campaigns.route('/materials/import')
 def import_result() -> ResponseReturnValue:
     return render_template('campaigns/import.html', campaigns=my_campaigns())
@@ -174,7 +195,7 @@ def import_item_result() -> ResponseReturnValue:
             if name in (module.items or {}):
                 raise ItemError(
                     _(
-                        '%(module)s already has an item named %(item)s. Rename this one, or choose another module.',
+                        '%(module)s already has an item named %(item)s. Rename this one, or choose another adventure.',
                         module=module.title,
                         item=name,
                     )

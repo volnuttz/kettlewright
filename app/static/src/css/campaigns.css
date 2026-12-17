@@ -175,6 +175,20 @@
 .campaign-workspace .import-instructions h3 {margin:2rem 0 .75rem;}
 .import-instructions pre {margin:0 0 2rem;padding:1.25rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--form-bg);border:1px solid currentColor;}
 .import-instructions pre code {white-space:inherit;}
+/* The format guide (campaigns/format_guide.html) and the editors' link to it. */
+.format-guide-link {margin:1rem 0 0;}
+.format-guide-contents ul {display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin:1.5rem 0;padding:0;list-style:none;}
+.format-guide section {scroll-margin-top:1rem;}
+.campaign-workspace .format-guide h2 {margin:2.5rem 0 .75rem;padding-top:1.5rem;border-top:1px solid currentColor;}
+.format-example {margin:1.25rem 0 2rem;}
+.format-example figcaption {font-weight:600;margin-bottom:.35rem;text-align:left;}
+.format-example pre {margin:0;}
+.format-tags {width:100%;border-collapse:collapse;margin:1rem 0;}
+.format-tags th, .format-tags td {padding:.5rem .65rem;text-align:left;vertical-align:top;border:1px solid currentColor;}
+.format-tags td:first-child {width:30%;}
+.format-tags code {white-space:nowrap;}
+.format-files td:first-child {width:auto;}
+.format-files td:first-child code {white-space:normal;}
 .import-error {margin:1.5rem 0;padding:1rem;border:2px solid currentColor;font-weight:600;}
 .campaign-tree-root > summary > form {flex:0 0 auto;width:auto;margin:0 0 0 auto;padding:0;background:none;}
 .campaign-tree-root > summary > form > button {white-space:nowrap;}
@@ -222,6 +236,7 @@ section.body-container > .sheet.campaign-workspace {background:transparent;box-s
 .create-dialog .segmented input:checked + span {background:var(--fg);color:var(--bg);}
 .create-dialog .segmented input:focus-visible + span {outline:2px solid var(--fg);outline-offset:3px;}
 .create-dialog label input[type=text] {display:block;width:100%;box-sizing:border-box;margin:.4em 0 0;padding:.5em .6em;border:1px solid var(--fg);border-radius:2px;background:var(--bg);color:var(--fg);font:inherit;}
+.create-dialog label input[type=file] {display:block;width:100%;max-width:100%;box-sizing:border-box;margin:.4em 0 0;}
 .create-dialog .campaign-check {margin:.9em 0 0;}
 .toasts {position:fixed;left:50%;bottom:1.5em;transform:translateX(-50%);z-index:1000;display:flex;flex-direction:column;gap:.5em;width:max-content;max-width:min(32em,calc(100vw - 2em));}
 .toast {display:flex;align-items:center;gap:1em;box-sizing:border-box;padding:.6em .6em .6em 1.2em;border-radius:2px;background:var(--fg);color:var(--bg);box-shadow:0 .3em 1em rgba(0,0,0,.3);}
@@ -641,8 +656,6 @@ body.dark-mode .wiki-edit.wiki-danger, body.dark-mode .kw-action.wiki-danger {co
 .marketplace-description {font-size:.92em;}
 .marketplace-action {display:flex;flex-direction:column;align-items:flex-end;gap:.4em;}
 .marketplace-action form {margin:0;}
-.marketplace-upload {margin-top:1em;padding-top:1em;border-top:1px solid color-mix(in srgb,var(--fg) 15%,var(--bg));}
-.marketplace-upload h3 {margin:0 0 .5em;font-size:1em;}
 @media (max-width:600px) {
   .marketplace-card {grid-template-columns:4.5em 1fr;}
   .marketplace-cover {width:4.5em;height:6em;}
@@ -718,19 +731,8 @@ body.dark-mode .wiki-edit.wiki-danger, body.dark-mode .kw-action.wiki-danger {co
 .campaign-module-cover {display:block;width:100%;height:8.5em;overflow:hidden;background:color-mix(in srgb,var(--fg) 6%,var(--bg));}
 .campaign-module-cover img {width:100%;height:100%;object-fit:cover;}
 .campaign-module-cover .campaign-card-placeholder {display:flex;align-items:center;justify-content:center;height:100%;font-size:2em;}
-/* Marketplace: upload your own module. */
-.marketplace-upload {margin-top:1.25em;padding:0;border-top:0;}
-.marketplace-upload-form {display:flex;gap:1em;align-items:flex-start;margin:0;padding:1em 1.25em;border:1.5px dashed color-mix(in srgb,var(--fg) 35%,var(--bg));border-radius:10px;background:color-mix(in srgb,var(--fg) 3%,var(--bg));}
-.marketplace-upload-icon {font-size:1.8em;opacity:.6;padding-top:.15em;}
-.marketplace-upload-text {flex:1;min-width:0;}
-.marketplace-upload-text h3 {margin:0 0 .25em;font-size:1em;}
-.marketplace-upload-text .import-hint {margin:0 0 .75em;}
-.marketplace-upload-row {display:flex;flex-wrap:wrap;gap:.75em;align-items:center;}
-.marketplace-upload-row input[type=file] {flex:1 1 14em;min-width:0;max-width:100%;}
-.create-dialog .marketplace-upload-row button.primary {min-height:38px;gap:.4em;}
-.create-dialog .marketplace-upload-form {display:flex;padding:1em 1.25em;border:1.5px dashed color-mix(in srgb,var(--fg) 35%,var(--bg));border-radius:10px;background:color-mix(in srgb,var(--fg) 3%,var(--bg));}
 
-/* Lobby sections: the title, then one main action (solid) and at most one more (outlined). */
+/* Lobby sections: the title, then one main action (solid) and the others outlined. */
 .campaign-lobby .wiki-audience-head {align-items:center;margin-bottom:.5em;}
 .campaign-lobby .section-actions {display:inline-flex;flex-wrap:wrap;gap:.5em;margin-left:auto;}
 /* .section-button: a regular action button; .section-primary solid (components.scss). */
@@ -750,6 +752,9 @@ body.dark-mode .wiki-edit.wiki-danger, body.dark-mode .kw-action.wiki-danger {co
   .campaign-lobby .section-actions {margin-left:0;flex:1 1 100%;}
   .campaign-lobby .section-actions {flex-wrap:nowrap;}
   .campaign-lobby .section-actions > * {flex:1 1 0;min-width:0;justify-content:center;}
+  /* The Adventure Library has three: New adventure takes a row of its own when they don't fit. */
+  .campaign-lobby .campaign-modules .section-actions {flex-wrap:wrap;}
+  .campaign-lobby .campaign-modules .section-actions > * {flex:1 1 auto;}
   .campaign-lobby .lobby-header-actions {justify-content:flex-start;}
 }
 /* Manage revealed: compact Hide per article; one footer row. */
@@ -1292,3 +1297,23 @@ body.dark-mode .map-bar .map-bar-button.is-primary {background-color:var(--fg) !
 .hex-close {margin-left:auto;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;
   border-radius:4px;background:none;color:inherit;font-size:1rem;cursor:pointer;}
 .hex-close:hover, .hex-close:focus-visible {border-color:currentColor;}
+
+/* The lobby's Contents: every module's jobs, maps, items, monsters and backgrounds, a tab each (.kw-tabs,
+   components.scss). A panel opens with its hint and its New (a module to choose first when there are several);
+   the module filter (Show) hides the rows of the others. */
+.campaign-contents .contents-filter {display:inline-flex;align-items:center;gap:.5em;margin:0 0 0 auto;font-size:.9em;font-weight:400;}
+.campaign-contents .contents-filter select, .campaign-contents .contents-new select {min-height:36px;margin:0;max-width:16em;}
+.campaign-contents .contents-tabs {margin:0 0 1em;}
+.campaign-contents .contents-count {font-weight:400;opacity:.65;}
+.campaign-contents .contents-panel-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5em 1em;margin:0 0 1em;}
+.campaign-contents .contents-panel-head .import-hint {flex:1 1 20em;margin:0;}
+.campaign-contents .contents-new {display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5em;margin:0 0 0 auto;}
+.campaign-contents .contents-new .sr-only {position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.campaign-contents .is-filtered-out {display:none !important;}
+.campaign-contents .module-part-badge i {font-size:.85em;opacity:.7;}
+.campaign-contents .module-map-meta .module-part-badge {font-size:.9em;}
+@media (max-width:600px) {
+  .campaign-contents .contents-filter {margin-left:0;}
+  .campaign-contents .contents-new, .campaign-contents .contents-new select {width:100%;max-width:none;}
+  .campaign-contents .contents-new .select {flex:1 1 auto;}
+}

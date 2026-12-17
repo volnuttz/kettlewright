@@ -10,21 +10,26 @@ material: articles, maps, items, monsters and jobs). Players see nothing until y
 1. Go to **Campaigns** › **New campaign** and name it. It comes with a party.
 2. On the campaign page you can:
    - add more parties with **New party**,
-   - add adventures with **New adventure** or from the **Marketplace**,
-   - post missions on the **Job board**.
+   - add adventures with **New adventure**, from the **Marketplace**, or with **Upload**,
+   - find and make what's in all of its adventures in **Contents**: a tab each for **Jobs** (the
+     job board, where you post missions), **Maps**, **Items**, **Monsters** and **Backgrounds**.
 3. The pencil next to the name opens **Campaign settings**, to rename or delete the campaign.
 
 Click the ☆ on anything to star it and keep it at the top.
 
 ## Adventures
 
-An adventure (also called a module) holds your material. Its page has sections for **Maps**,
+An adventure holds your material (its files use the module format). Its page has sections for **Maps**,
 **Backgrounds**, **Items**, **Monsters**, **Jobs** and **Articles**, each with a **New** button.
 
 - **Send** gives an item to a party.
 - **Add** gives a monster to a party.
 - **Read as wiki** shows the whole adventure as a wiki.
 - **Export** on the adventure's card downloads it, so you can import it again or share it.
+
+The campaign page's **Contents** lists the same parts from every adventure, each with the name of the
+one it is in. **Show** keeps one adventure's. **New** there asks which adventure the new part goes in,
+and after you save you are back on its tab.
 
 ## Articles
 
@@ -48,4 +53,11 @@ Parties can also keep their own **party notes**, added from the party's **Wiki**
 
 The **Marketplace** has ready-made adventures. **Add** copies one into your campaign.
 
-Want to share your own? See [Module format](../module-format.md).
+## Upload an adventure
+
+**Upload**, beside the **Marketplace**, adds an adventure you have as a file: one Markdown file, or a ZIP
+or TAR of several (an adventure's **Export** is one). You see what Kettlewright reads in it, and any
+errors, before anything is added.
+
+To write one, see the [format guide](https://kettlewright.com/materials/format): how to write each part,
+with examples. The details are in [Module format](../module-format.md).
