@@ -1,0 +1,129 @@
+diff --git a/app/static_cache.py b/app/static_cache.py
+index f71d9a7..db27db0 100644
+--- a/app/static_cache.py
++++ b/app/static_cache.py
+@@ -10,7 +10,9 @@ revalidating. The stylesheet bundles carry Flask-Assets' own version, and revali
+ from __future__ import annotations
+ 
+ import hashlib
++import json
+ import os
++import re
+ from typing import TYPE_CHECKING, Any
+ 
+ from flask import request
+@@ -44,8 +46,56 @@ def static_version(folder: str, filename: str) -> str | None:
+     return version
+ 
+ 
++# Experiment (KW_MODULE_MAP=1): JavaScript modules versioned too, without a bundler. Every module a page's module
++# scripts import, directly or not, gets an import map entry from its plain URL to its versioned one, so a relative
++# import ('./x.js') and a template's url_for reach the same URL and the module runs once. The static imports are
++# also listed as <link rel="modulepreload">, so the browser fetches the whole tree at once instead of level by level.
++STATIC_IMPORT = re.compile(
++    r"""(?:^|[;\s}])(?:import\s*(?:[\w$*{}\s,]+?\s*from\s*)?|export\s*(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s*from\s*)['"](\.{1,2}/[^'"]+)['"]"""
++)
++DYNAMIC_IMPORT = re.compile(r"""\bimport\(\s*['"](\.{1,2}/[^'"]+)['"]\s*\)""")
++MODULE_SCRIPT = re.compile(r'<script\b[^>]*\btype="module"[^>]*>|<link\b[^>]*\brel="modulepreload"[^>]*>')
++SRC = re.compile(r'\b(?:src|href)="([^"]+)"')
++INLINE_IMPORT = re.compile(r'\bimport\(\s*"([^"]+\.js(?:\?v=\w+)?)"\s*\)')
++IMPORT_MAP = re.compile(r'<script type="importmap">(.*?)</script>', re.S)
++
++
++class ModuleGraph:
++    """The modules under src/js and what each imports (static and dynamic, relative paths only)."""
++
++    def __init__(self, folder: str) -> None:
++        self.static: dict[str, list[str]] = {}
++        self.dynamic: dict[str, list[str]] = {}
++        root = os.path.join(folder, 'src', 'js')
++        for directory, _, files in os.walk(root):
++            for name in files:
++                if not name.endswith('.js'):
++                    continue
++                rel = os.path.relpath(os.path.join(directory, name), folder).replace(os.sep, '/')
++                with open(os.path.join(directory, name), encoding='utf-8') as file:
++                    source = file.read()
++                here = os.path.dirname(rel)
++                resolve = lambda spec, here=here: os.path.normpath(os.path.join(here, spec)).replace(os.sep, '/')  # noqa: E731
++                self.static[rel] = sorted({resolve(m) for m in STATIC_IMPORT.findall(source)})
++                self.dynamic[rel] = sorted({resolve(m) for m in DYNAMIC_IMPORT.findall(source)})
++
++    def closure(self, entries: set[str], dynamic: bool) -> set[str]:
++        seen: set[str] = set()
++        todo = [e for e in entries if e in self.static]
++        while todo:
++            rel = todo.pop()
++            if rel in seen:
++                continue
++            seen.add(rel)
++            todo.extend(d for d in self.static.get(rel, ()) if d in self.static)
++            if dynamic:
++                todo.extend(d for d in self.dynamic.get(rel, ()) if d in self.static)
++        return seen
++
++
+ def init_static_cache(app: Flask) -> None:
+     folder = str(app.static_folder)
++    graph = ModuleGraph(folder) if os.environ.get('KW_MODULE_MAP') == '1' else None
+     # Outside debug the static files don't change while the app runs (uploads live in instance/), so each plain
+     # url_for('static', filename=...) is built once: a page like the bestiary has hundreds.
+     remember = not app.debug
+@@ -58,7 +108,8 @@ def init_static_cache(app: Flask) -> None:
+         key = (request.script_root, filename) if remember and len(values) == 1 and request else None
+         if key and (url := built.get(key)):
+             return url
+-        if not filename.endswith(UNVERSIONED) and (version := static_version(folder, filename)):
++        versioned = not filename.endswith(UNVERSIONED) or (graph is not None and filename in graph.static)
++        if versioned and (version := static_version(folder, filename)):
+             values['v'] = version
+         url = app.url_for(endpoint, **values)
+         if key:
+@@ -76,6 +127,46 @@ def init_static_cache(app: Flask) -> None:
+             and (asked := request.args.get('v'))
+         ):
+             filename = (request.view_args or {}).get('filename', '')
+-            if not filename.endswith(UNVERSIONED) and asked == static_version(folder, filename):
++            module = graph is not None and filename in graph.static
++            if (module or not filename.endswith(UNVERSIONED)) and asked == static_version(folder, filename):
+                 response.headers['Cache-Control'] = CACHE_CONTROL
+         return response
++
++    if graph is None:
++        return
++
++    @app.after_request
++    def preload_modules(response: Response) -> Response:
++        if response.mimetype != 'text/html' or response.status_code != 200 or response.direct_passthrough:
++            return response
++        html = response.get_data(as_text=True)
++        prefix = request.script_root + (app.static_url_path or '/static') + '/'
++
++        def relative(url: str) -> str | None:
++            path = url.split('?', 1)[0]
++            return path[len(prefix) :] if path.startswith(prefix) else None
++
++        entries = {rel for tag in MODULE_SCRIPT.findall(html) for url in SRC.findall(tag) if (rel := relative(url))}
++        entries |= {rel for url in INLINE_IMPORT.findall(html) if (rel := relative(url))}
++        if not entries:
++            return response
++        mapped = graph.closure(entries, dynamic=True)
++        preload = sorted(graph.closure(entries, dynamic=False))
++        imports = {}
++        for rel in sorted(mapped):
++            if version := static_version(folder, rel):
++                imports[prefix + rel] = f'{prefix}{rel}?v={version}'
++        links = ''.join(
++            f'<link rel="modulepreload" href="{imports[prefix + rel]}">' for rel in preload if prefix + rel in imports
++        )
++        found = IMPORT_MAP.search(html)
++        if found:
++            current = json.loads(found.group(1))
++            current['imports'] = {**imports, **current.get('imports', {})}
++            block = f'<script type="importmap">{json.dumps(current)}</script>'
++            html = html[: found.start()] + block + links + html[found.end() :]
++        else:
++            block = f'<script type="importmap">{json.dumps({"imports": imports})}</script>'
++            html = html.replace('<head>', '<head>' + block + links, 1)
++        response.set_data(html)
++        return response
