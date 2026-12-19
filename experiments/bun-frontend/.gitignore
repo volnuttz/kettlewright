@@ -1,0 +1,6 @@
+node_modules/
+dist/
+i18n/
+src/site.css
+static
+cdn/

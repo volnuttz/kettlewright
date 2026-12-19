@@ -50,11 +50,24 @@ def init_static_cache(app: Flask) -> None:
     # url_for('static', filename=...) is built once: a page like the bestiary has hundreds.
     remember = not app.debug
     built: dict[tuple[str, str], str] = {}
+    # Experiment: KW_BUNDLE=1 serves the Bun bundles (app/static/dist/bun, built by bun-build.ts) in place of the
+    # source modules they were built from. Their names carry their content hash, so they are cached for a year.
+    bundles: dict[str, str] = {}
+    if os.environ.get('KW_BUNDLE') == '1':
+        import json
+
+        try:
+            with open(os.path.join(folder, 'dist/bun/manifest.json')) as file:
+                bundles = json.load(file)
+        except OSError:
+            pass
 
     def url_for(endpoint: str, **values: Any) -> str:
         if endpoint != 'static' or 'v' in values:
             return app.url_for(endpoint, **values)
         filename = values.get('filename') or ''
+        if filename in bundles:
+            values['filename'] = filename = bundles[filename]
         key = (request.script_root, filename) if remember and len(values) == 1 and request else None
         if key and (url := built.get(key)):
             return url
@@ -70,6 +83,10 @@ def init_static_cache(app: Flask) -> None:
 
     @app.after_request
     def cache_versioned_static(response: Response) -> Response:
+        if bundles and request.endpoint == 'static' and response.status_code == 200:
+            if ((request.view_args or {}).get('filename', '')).startswith('dist/bun/'):
+                response.headers['Cache-Control'] = CACHE_CONTROL
+                return response
         if (
             request.endpoint == 'static'
             and response.status_code in (200, 206, 304)
