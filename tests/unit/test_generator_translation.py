@@ -254,3 +254,27 @@ def test_campaign_tables_use_request_language_without_translating_identity_keys(
     assert data['Forest']['Trails']['Path'] == ['Standard', 'Hidden', 'Conditional']
     assert data['Equipment']['Gear']['Caltrops']['cost'] == 10
     assert maps.json['Realm'] == data['Realm']
+
+
+def test_generator_labels_are_built_once_per_language_and_system(app_with_babel, monkeypatch):
+    from dataclasses import replace
+    from kettlewright import system, use_system
+    from app.lib import generator_labels as module
+
+    built = []
+    build = module._build_labels
+    monkeypatch.setattr(module, '_build_labels', lambda: built.append(1) or build())
+    with app_with_babel.app_context():
+        app_with_babel.extensions.pop('generator_labels', None)
+        with force_locale('ru'):
+            russian = module.generator_labels()
+            module.generator_labels()['Trap'] = 'changed'  # each caller gets its own copy
+            assert module.generator_labels()['Trap'] == 'Ловушка'
+        with force_locale('en'):
+            assert module.generator_labels()['Trap'] == 'Trap'
+        with force_locale('ru'):
+            assert module.generator_labels() == russian
+        assert len(built) == 2
+        with use_system(replace(system(), key='other')), force_locale('ru'):
+            module.generator_labels()
+        assert len(built) == 3

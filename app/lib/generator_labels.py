@@ -196,6 +196,28 @@ TERMS = {
 
 
 def generator_labels() -> dict[str, str]:
+    """Every page has them (base.html), so they are built once per language, game system and Marketplace file,
+    and kept with the app (its translations)."""
+    from flask import current_app
+    from flask_babel import get_locale
+    from kettlewright import system
+    from app.lib.translations import files_key
+
+    rules = system()
+    try:
+        market = rules.content.path('marketplace')
+    except KeyError:  # a system with no tables
+        market = None
+    key = (str(get_locale()), rules.key, rules.home, files_key([market]))
+    cache: dict[tuple[object, ...], dict[str, str]] = current_app.extensions.setdefault('generator_labels', {})
+    if key not in cache:
+        if len(cache) >= 32:
+            cache.clear()
+        cache[key] = _build_labels()
+    return dict(cache[key])
+
+
+def _build_labels() -> dict[str, str]:
     labels = {key: translate_term(value, context) for key, (context, value) in TERMS.items()}
     # Equipment remains keyed by its English identity in the generator data.
     from app.lib.data import load_market
