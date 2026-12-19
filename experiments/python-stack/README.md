@@ -24,40 +24,6 @@ dentro del stack actual:
 | **WhiteNoise** para estáticos | 1 día | 4,7× más peticiones estáticas por worker |
 | **Dart Sass** (`sass-embedded`, pip) en lugar de libsass (discontinuado) | 1-2 días + revisión visual | Compila todo sin errores; la salida cambia en detalles |
 
-## 0. Implementado (commits en esta rama)
-
-Cuatro commits, cada uno con sus tests. Pasan los 1.879 tests de Python, los 297 de JS, ruff y mypy:
-
-| Commit | Cambio |
-|---|---|
-| `e02465d` | nh3 en lugar de bleach.clean, con la misma salida (saltos de línea por bloque quitado, enlaces sin dirección como texto, `example.com` sigue siendo enlace). Caché acotada del render (2048 textos < 8 KB) |
-| `09fa277` | `known_entries` una vez por petición (en `g`), invalidado en flush, commit, rollback o UPDATE directo |
-| `893e99b` | `generator_labels()` una vez por idioma, sistema y archivo del Marketplace (1,1 ms → 0,01 ms por página) |
-| `90773a4` | Módulos JS versionados, con import map y `modulepreload` (0,2-0,3 ms y ~1,5 KB gzip por página) |
-
-Comparé la salida de nh3 con la de bleach en 6.765 textos (base de datos de desarrollo y literales de los
-tests). Solo cambia en HTML roto: una etiqueta sin cerrar al final del texto, que bleach mostraba como texto y nh3
-quita, y `<template>`, cuyo contenido nh3 descarta.
-
-Tiempo de servidor por página (cliente de test, base de desarrollo, ms):
-
-| Página | Antes | Después |
-|---|---|---|
-| Grupo | 48,7 | 21-24 |
-| Campaña | 35,5 | 20-22 |
-| Mapa del grupo | 24,5 | 11-12 (36 → 23 consultas) |
-| Personaje | 16,7 | 10-11 |
-
-Proceso único, 320 vistas de página (8 páginas × 40 rondas): 11,2 s → **5,8 s**. RSS del worker: 148 → **138 MB**.
-
-Navegador con 80 ms de latencia, HTTP/1.1, DOMContentLoaded en visitas repetidas (mediana de 3): grupo 1037 →
-**316 ms**, campaña 946 → **306 ms**, mapa del grupo 952 → **300 ms**. Las primeras visitas no cambian en HTTP/1.1.
-
-`smoke.py` comprueba en el navegador que cada módulo se pide una sola vez por documento, con su versión, y que
-no hay errores de JS (12 páginas, dos usuarios, con `flask --debug` y con gunicorn+gevent).
-
-Pendiente, sin código: `WORKERS` ≥ 2 con Redis, HTTP/2 en el proxy, WhiteNoise y Dart Sass.
-
 ---
 
 ## 1. Dónde se va el tiempo hoy

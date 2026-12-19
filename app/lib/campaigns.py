@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import random
-from flask import abort, current_app, g, has_app_context
+from flask import abort, current_app
 from flask_login import current_user
 
 from app.models import (
@@ -30,8 +30,8 @@ from app.lib.content_types import (
     legacy_point_type,
     accepts_article_parent,
 )
-from sqlalchemy import event, select
-from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
+from sqlalchemy import select
+from sqlalchemy.orm import contains_eager, joinedload, selectinload
 from typing import Any, TYPE_CHECKING, TypeVar
 
 if TYPE_CHECKING:
@@ -382,36 +382,7 @@ def delete_material_plan(
 
 
 def known_entries(party_id: int) -> dict[int, dict[str, Any]]:
-    """Only independently published fields; never serialize an ORM original.
-
-    A page asks several times (its wiki, its map, the links on both), so the answer is kept for the rest of the
-    request while nothing changes: any flush, commit or rollback, or a change waiting in the session, rebuilds it.
-    Callers don't change the entries they get."""
-    memo = g.setdefault('known_entries', {}) if has_app_context() else None
-    unchanged = not (db.session.new or db.session.dirty or db.session.deleted)
-    if memo is not None and unchanged and party_id in memo:
-        return dict(memo[party_id])
-    known = _known_entries(party_id)
-    if memo is not None and unchanged:
-        memo[party_id] = known
-    return dict(known)
-
-
-@event.listens_for(Session, 'after_flush')
-@event.listens_for(Session, 'after_commit')
-@event.listens_for(Session, 'after_soft_rollback')
-def _forget_known_entries(session: Session, *args: Any) -> None:
-    if has_app_context():
-        g.pop('known_entries', None)
-
-
-@event.listens_for(Session, 'do_orm_execute')
-def _forget_known_entries_on_write(state: Any) -> None:
-    if not state.is_select:  # an UPDATE or DELETE run directly, not through the session's objects
-        _forget_known_entries(state.session)
-
-
-def _known_entries(party_id: int) -> dict[int, dict[str, Any]]:
+    """Only independently published fields; never serialize an ORM original."""
     from app.lib.campaign_wiki import first_image
 
     rows = (
