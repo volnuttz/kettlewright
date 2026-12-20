@@ -8,5 +8,9 @@ Name overlaps to know about: `code-review` shadows Claude Code's built-in /code-
 ground that kettlewright-pr owns here. For Kettlewright PRs, kettlewright-pr's rules (upstream target, no
 .claude/, banned names) win.
 
+Files these skills write outside .claude/ (GLOSSARY.md, CONTEXT.md, docs/adr/, docs/agents/, AGENTS.md,
+CLAUDE.md) are fork-only like the rest of Claude's files: write and commit them on the fork's main only, never
+on a PR branch for upstream. The pre-push hook refuses a PR branch that carries them.
+
 To update: clone the repo, then for each path in .claude-plugin/plugin.json's "skills" copy the folder over
 .claude/skills/<basename>, and bump the commit above.

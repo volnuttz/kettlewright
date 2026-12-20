@@ -1,7 +1,8 @@
 #!/bin/sh
 # Installed by .claude/hooks/session-start.sh (fork only).
 # Refuses to push a branch meant for an upstream PR when, compared with upstream/main, it would carry
-# the fork's Claude files (.claude/, CLAUDE.md) or name a third-party game system (.claude/banned-names.txt)
+# the fork's Claude files (.claude/, CLAUDE.md, AGENTS.md, and the agent docs some skills write: GLOSSARY.md,
+# CONTEXT.md, docs/adr/, docs/agents/) or name a third-party game system (.claude/banned-names.txt)
 # in its changes or commit messages. main and pr-assets/* (screenshots) are fork-only and pass.
 # A deliberately fork-only branch: KW_FORK_ONLY=1 git push ...
 [ "${KW_FORK_ONLY:-}" = 1 ] && exit 0
@@ -18,7 +19,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue                     # a deletion
   case "$remote_ref" in refs/heads/main | refs/heads/pr-assets/*) continue ;; esac
   branch=${remote_ref#refs/heads/}
-  claude=$(git diff --name-only "$base...$local_sha" -- .claude CLAUDE.md AGENTS.md)
+  claude=$(git diff --name-only "$base...$local_sha" -- .claude CLAUDE.md AGENTS.md GLOSSARY.md CONTEXT.md docs/adr docs/agents)
   if [ -n "$claude" ]; then
     echo "pre-push: $branch carries the fork's Claude files, which must not reach upstream:" >&2
     echo "$claude" | sed 's/^/  /' >&2

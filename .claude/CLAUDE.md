@@ -15,10 +15,14 @@ from `upstream/main` (kettlewright-pr skill), so they don't track it. The Sessio
   again), so the skills and their scripts keep working and `git add -A` leaves them out. After a
   `git reset --hard` onto such a branch (no checkout, so no hook), run
   `"$(git rev-parse --git-path hooks)/post-checkout"`.
-- **The `pre-push` git hook refuses** a branch that, compared with `upstream/main`, carries `.claude/` or
-  `CLAUDE.md`, or names a banned game system (below) in its changes or commit messages. `main` and
-  `pr-assets/*` (screenshots) are fork-only and pass. A deliberately fork-only branch:
-  `KW_FORK_ONLY=1 git push ...`. Don't use that to get a PR branch through.
+- **The `pre-push` git hook refuses** a branch that, compared with `upstream/main`, carries `.claude/`,
+  `CLAUDE.md`, `AGENTS.md` or the agent docs below, or names a banned game system (below) in its changes
+  or commit messages. `main` and `pr-assets/*` (screenshots) are fork-only and pass. A deliberately
+  fork-only branch: `KW_FORK_ONLY=1 git push ...`. Don't use that to get a PR branch through.
+- **Agent docs stay in the fork too.** Some skills in `.claude/skills/` (from Matt Pocock's set, see
+  `.claude/skills/MATTPOCOCK.md`) write `GLOSSARY.md`, `CONTEXT.md`, ADRs in `docs/adr/` or setup notes in
+  `docs/agents/`. Create and commit those only on the fork's `main`, never on a PR branch; `pre-push`
+  refuses a PR branch that carries them.
 - Never `git add -f .claude`, and never merge or cherry-pick the fork's `main` into a PR branch: take
   upstream's changes from `upstream/main`.
 - Improve the skills on `main` (switch back to it, commit there, push). Changes made to `.claude/` while on
