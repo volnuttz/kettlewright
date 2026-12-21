@@ -233,7 +233,7 @@ def test_party_page_shows_whiteboard_and_campaign_for_all_members(shared):
         assert 'href="/party/1/wiki/"' in html  # Party notes and revealed articles live in the party wiki (#440).
         assert 'Add party note' not in html
         wiki = clients[user_id].get('/party/1/wiki/').get_data(as_text=True)
-        assert ('Add party note' in wiki) is (user_id == 1)  # Warden-only tools on the party wiki.
+        assert 'Add party note' in wiki  # Every member adds party notes (#651).
 
 
 @pytest.mark.parametrize('version', [0, 1, 99])
@@ -373,7 +373,9 @@ def test_board_theme_is_set_before_the_first_paint(shared):
     _, clients, _ = shared
     html = clients[1].get('/party/1/shared-map').get_data(as_text=True)
     body = html[html.index('<body') :]
-    assert body[body.index('>') + 1 :].lstrip().startswith('<script src="/static/src/js/maps/board_theme.js"></script>')
+    assert re.match(
+        r'<script src="/static/src/js/maps/board_theme\.js(\?v=\w+)?"></script>', body[body.index('>') + 1 :].lstrip()
+    )
     assert body.index('board_theme.js') < body.index('<header')
 
 
