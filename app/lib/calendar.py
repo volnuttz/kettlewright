@@ -120,6 +120,12 @@ def first_day(data: dict[str, Any] | None = None) -> int:
     return year_start(data, FIRST_YEAR) if data else 0
 
 
+def earliest(party: Party) -> int:
+    """The earliest calendar_day to offer this party: the calendar's first, or Day 1 of a day count (or the party's own
+    day, if the game system's calendar took it back before that, #596)."""
+    return first_day() if mode(party) == 'system' else min(0, party.calendar_day or 0)
+
+
 def date(day: int, data: dict[str, Any] | None = None) -> dict[str, Any]:
     """The date of a party's calendar_day: {'year', 'month' (1-12, or 0 in the leap week), 'day', 'weekday',
     'month_name', 'season', 'holidays', 'moon', 'leap_day'}. Days before the calendar's first are negative (#596).
@@ -316,12 +322,9 @@ def anniversary(party: Party, today: Date | None = None) -> int:
     return years if years > 0 and (today.month, today.day) == (created.month, created.day) else 0
 
 
-def view(party: Party) -> dict[str, Any] | None:
-    """What the party page shows (partial/partyview/calendar.html), in the reader's language; None when it's off."""
-    kind = mode(party)
-    if kind == 'off':
-        return None
-    phases = {
+def phase(key: str) -> str:
+    """A moon phase's name in the reader's language."""
+    return {
         'New moon': _('New moon'),
         'Waxing crescent': _('Waxing crescent'),
         'First quarter': _('First quarter'),
@@ -330,7 +333,14 @@ def view(party: Party) -> dict[str, Any] | None:
         'Waning gibbous': _('Waning gibbous'),
         'Last quarter': _('Last quarter'),
         'Waning crescent': _('Waning crescent'),
-    }
+    }[key]
+
+
+def view(party: Party) -> dict[str, Any] | None:
+    """What the party page shows (partial/partyview/calendar.html), in the reader's language; None when it's off."""
+    kind = mode(party)
+    if kind == 'off':
+        return None
     if kind == 'days':
         day = party.calendar_day or 0
         sky = moon(day % MOON_DAYS + 1, MOON_DAYS)
@@ -340,7 +350,7 @@ def view(party: Party) -> dict[str, Any] | None:
             'text': day_count(day),
             'season': None,
             'holidays': [],
-            'moon': dict(sky, label=phases[sky['name']]),
+            'moon': dict(sky, label=phase(sky['name'])),
             'nights': party.calendar_nights or 0,
             'anniversary': anniversary(party),
         }
@@ -355,7 +365,7 @@ def view(party: Party) -> dict[str, Any] | None:
             {'name': name(h['name']), 'when': name(h['when']), 'description': name(h['description'])}
             for h in when['holidays']
         ],
-        'moon': dict(when['moon'], label=phases[when['moon']['name']]),
+        'moon': dict(when['moon'], label=phase(when['moon']['name'])),
         'nights': party.calendar_nights or 0,
         'anniversary': anniversary(party),
         'months': [(index, name(month)) for index, month in enumerate(data['months'], 1)],
