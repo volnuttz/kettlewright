@@ -18,6 +18,10 @@
 .pp h1.title { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0; font-size: 2.2rem; line-height: 1.15; text-align: left;
   .star-button { flex: none; margin: 0; font-size: 1.6rem; } }
 
+/* The party's picture and words, if the Warden gave it any. */
+.pp .party-picture { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 2 / 1; margin: 0 0 1rem; object-fit: cover; border-radius: 10px; }
+.pp .pp-about { margin: 0 0 1.4rem; padding: 0 0 1.4rem; border-bottom: 1px solid var(--line); font-size: 1.6rem; line-height: 1.55; > :first-child { margin-top: 0; } > :last-child { margin-bottom: 0; } > p { max-width: 70ch; } }
+
 /* The day in two lines: the date, then the watch and the moon. The rest is in the calendar it opens. */
 .pp .party-calendar { position: relative; margin: .6rem 0 0; font-size: 1.4rem; }
 .pp .party-calendar-row { position: static; display: block; }
@@ -165,10 +169,10 @@
 @media (max-width: 900px) and (min-width: 701px) { #party-form.pp { grid-template-columns: 20rem minmax(0, 1fr); gap: 1.6rem; padding: 0 1.2rem 4rem; } .pp .pp-stage { padding: 1.8rem; } }
 @media (max-width: 700px) {
   #party-form.pp { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding: 0 1.2rem 9rem; }
-  .pp .pp-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; .party-campaign-crumb, .party-calendar { grid-column: 1 / -1; } }
+  .pp .pp-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; .party-campaign-crumb, .party-calendar, .party-picture { grid-column: 1 / -1; } .party-picture { aspect-ratio: auto; height: 12rem; } }
   .pp h1.title { justify-content: flex-start; font-size: 2.2rem; }
   .pp .kw-button.is-primary { width: auto; min-height: 44px; margin: 0; padding: 0 1.2rem; grid-column: 2; }
-  .pp-side:has(.party-campaign-crumb) .kw-button.is-primary { grid-row: 2; } .pp-side:not(:has(.party-campaign-crumb)) .kw-button.is-primary { grid-row: 1; }
+  .pp-side:has(.party-campaign-crumb, .party-picture) .kw-button.is-primary { grid-row: 2; } .pp-side:has(.party-campaign-crumb):has(.party-picture) .kw-button.is-primary { grid-row: 3; }
   .pp .pp-place { font-size: 1.3rem; span { padding: .5rem .9rem; font-size: 1.3rem; } }
   .pp .pp-stage { min-height: 0; padding: 0; border: 0; background: none; }
   .pp .pp-section-head { min-height: 4.4rem; margin-bottom: .6rem; }

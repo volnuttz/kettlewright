@@ -10,6 +10,7 @@
 <div id="party-form" class="party-view-sheet pp{% if not is_owner %} pp-player{% endif %}">
   <div class="pp-side">
     {% if party.campaign and is_owner %}<nav class="party-campaign-crumb" aria-label="{{ _('Campaign') }}"><a href="{{ url_for('campaigns.lobby', campaign_id=party.campaign_id) }}">← {{ party.campaign.name }}</a></nav>{% endif %}
+    {% if party.image and starred is not none %}<img class="party-picture" src="{{ url_for('campaigns.party_image', party_id=party.id) }}" alt="">{% endif %}
     <h1 class="title"><span>{{ party.name|markdown_inline }}</span> {% if starred is not none %}{{ star_button('party', party.id, starred=starred) }}{% endif %}</h1>
     {% include 'partial/partyview/calendar.html' %}
     {% if is_owner %}<button type="button" class="kw-button is-primary" id="warden-dice-button" aria-haspopup="dialog" aria-controls="dice-modal"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{ _('Roll dice') }}</button>{% endif %}
@@ -46,6 +47,7 @@
 
   <div class="pp-stage">
     <div id="characters" class="party-tab-panel" role="tabpanel" aria-labelledby="characters-tab">
+      {% if party.description %}<div class="pp-about">{{ party.description|markdown }}</div>{% endif %}
       {% include 'main/prototype/_members.html' %}
       {% include "partial/companions/hirelings.html" %}
       <section class="party-section pp-gear" aria-labelledby="pp-gear-title">
