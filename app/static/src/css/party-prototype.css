@@ -4,10 +4,7 @@
   --line: color-mix(in srgb, var(--fg) 16%, transparent);
   --soft: color-mix(in srgb, var(--fg) 5%, transparent);
   --muted: color-mix(in srgb, var(--fg) 64%, transparent);
-  --hurt: #c0612b;
-  --down: #a33b3b;
 }
-body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
 
 #party-form.pp { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 3.2rem; align-items: start; box-sizing: border-box; width: 100%; max-width: 1280px;
   margin: 0 auto; padding: 0 2.4rem 4rem; border: 0; background: none; box-shadow: none; text-align: left; }
@@ -41,12 +38,12 @@ body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
   white-space: nowrap; cursor: pointer; list-style: none;
   &::-webkit-details-marker, &::before, &::after { display: none; }
   > i:first-child { flex: none; width: 1.4em; text-align: center; opacity: .7; font-size: .9em; }
-  > small, > .pp-end { margin-left: auto; }
-  > small { color: var(--muted); font-size: 1.4rem; font-weight: 600; }
+  > .party-tab-count { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 2rem; height: 2rem; margin: 0 0 0 auto; padding: 0 .5rem; border-radius: 999px; line-height: 1; }
+  > .pp-end { margin-left: auto; }
   > .pp-end { font-size: .7em; opacity: .5; }
   &:hover { background: var(--soft); color: var(--fg); }
   &:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
-  &[aria-selected=true] { background: var(--fg); color: var(--bg); font-weight: 600; > i:first-child { opacity: 1; } > small { color: inherit; } } }
+  &[aria-selected=true] { background: var(--fg); color: var(--bg); font-weight: 600; > i:first-child { opacity: 1; } } }
 
 /* What opens a page of its own: three small buttons, apart from the sections. */
 .pp .pp-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
@@ -75,12 +72,10 @@ body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 1.2rem; margin: 0; padding: 0; border: 0; }
 .pp#party-form #party-members #party-members-content .party-member, .pp#party-form .companion-compact .companion-card {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 1.2rem 1rem; box-sizing: border-box; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 1.4rem 1.6rem;
-  border: 1px solid var(--line); border-radius: 10px; outline: 0; box-shadow: none; background: var(--bg);
-  &[data-health=down] { border-color: var(--down); background: color-mix(in srgb, var(--down) 5%, var(--bg)); } }
+  border: 1px solid var(--line); border-radius: 10px; outline: 0; box-shadow: none; background: var(--bg); }
 .pp-player#party-form #party-members .party-member:has(.quick-stat-form) { order: -1; }
 
 .pp#party-form #party-members .party-member-identity, .pp#party-form .companion-compact .companion-identity { display: flex; flex-direction: row; align-items: center; gap: 1.2rem; min-width: 0; text-align: left; }
-.pp#party-form #party-members .party-member-identity small { display: inline-block; margin-top: .2rem; padding: 0 .7rem; border-radius: 999px; background: color-mix(in srgb, var(--down) 14%, transparent); color: var(--down); font-size: 1.2rem; font-weight: 700; }
 .pp#party-form #party-members .party-member-portrait, .pp#party-form .companion-compact .companion-card-portrait { display: block; flex: none; width: 52px; height: 52px; margin: 0; }
 .pp#party-form #party-members .party-member-name, .pp#party-form .companion-compact h4 a { color: var(--fg); font-family: inherit; font-size: 1.7rem; font-weight: 700; text-decoration: none; &:hover { text-decoration: underline; } }
 .pp#party-form .companion-compact h4 { font-family: inherit; }
@@ -113,11 +108,8 @@ body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
   .companion-save-status { grid-column: 1 / -1; }
   &::before { display: none; }
   &::after { content: ""; grid-area: 1 / 2; display: block; height: 8px; border-radius: 9px;
-    background: linear-gradient(var(--bar, color-mix(in srgb, var(--fg) 55%, transparent)) 0 0) 0 / var(--hp, 100%) 100% no-repeat var(--track, color-mix(in srgb, var(--fg) 12%, transparent)); } }
-.pp [data-health=hurt] { --bar: var(--hurt); }
-.pp [data-health=down] { --bar: var(--down); --track: color-mix(in srgb, var(--down) 25%, transparent); }
-.pp#party-form [data-health=down] :is(.party-member-stat, .companion-stat-form, .companion-stat):first-child { .quick-stat-value, input { color: var(--down) !important; } }
-.pp#party-form #party-members .party-stat-warning { grid-column: 1 / -1; color: var(--down); font-size: 1.2rem; }
+    background: linear-gradient(color-mix(in srgb, var(--fg) 55%, transparent) 0 0) 0 / var(--hp, 100%) 100% no-repeat color-mix(in srgb, var(--fg) 12%, transparent); } }
+.pp#party-form #party-members .party-stat-warning { grid-column: 1 / -1; font-size: 1.2rem; }
 
 .pp#party-form :is(#party-hirelings, .pp-gear) { margin-top: 2.8rem; > h3 { min-height: 3.6rem; display: flex; align-items: center; margin-bottom: .4rem; } }
 .pp .monster-roster-bar { position: absolute; top: -5.2rem; right: 0; margin: 0; }

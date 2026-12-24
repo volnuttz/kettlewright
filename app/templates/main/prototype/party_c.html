@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% from 'partial/star_button.html' import star_button with context %}
 {% macro tab(key, icon, label, count=0, first=false) %}
-<button type="button" class="pp-item" id="{{ key }}-tab" role="tab" aria-selected="{{ 'true' if first else 'false' }}" aria-controls="{{ key }}"{% if not first %} tabindex="-1"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i> <span>{{ label }}</span>{% if count %} <small>{{ count }}</small>{% endif %}</button>
+<button type="button" class="pp-item" id="{{ key }}-tab" role="tab" aria-selected="{{ 'true' if first else 'false' }}" aria-controls="{{ key }}"{% if not first %} tabindex="-1"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i> <span>{{ label }}</span>{% if count %} <small class="party-tab-count">{{ count }}</small>{% endif %}</button>
 {% endmacro %}
 {% block content %}
 {% include 'main/prototype/_boot.html' %}

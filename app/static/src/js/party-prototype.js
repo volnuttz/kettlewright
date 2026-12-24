@@ -1,4 +1,4 @@
-// PROTOTYPE (templates/main/prototype): who is hurt, the place switch and the phone's bottom bar. Throwaway.
+// PROTOTYPE (templates/main/prototype): the HP bars, the place switch and the phone's bottom bar. Throwaway.
 
 // An action's redirect lands on the plain address: keep saying which page this is.
 const here = new URL(location.href);
@@ -7,24 +7,21 @@ if (!here.searchParams.has('variant')) {
   history.replaceState(history.state, '', here);
 }
 
-// A real version renders this on the server: HP as a share of its maximum, and who is hurt or down.
+// A real version renders this on the server: HP as a share of its maximum.
 const stage = document.querySelector('.pp-stage');
-function markHealth() {
+function fillBars() {
   stage.querySelectorAll('.party-member, .companion-card').forEach((card) => {
     const stat = card.querySelector('.party-member-stats, .companion-stats')?.firstElementChild;
     const input = stat?.querySelector('input[type=number]');
     const [, now, max] = input ? [0, input.value, input.max] : stat?.textContent.match(/(\d+)\s*\/\s*(\d+)/) || [];
-    if (!Number(max)) return;
-    const health = Number(now) === 0 ? 'down' : Number(now) < Number(max) ? 'hurt' : 'ok';
-    if (card.dataset.health !== health) card.dataset.health = health;
-    card.style.setProperty('--hp', `${(100 * now) / max}%`);
+    if (Number(max)) card.style.setProperty('--hp', `${(100 * now) / max}%`);
   });
 }
-markHealth();
+fillBars();
 stage
   .querySelectorAll('#party-members-content, #party-hirelings-content, #party-monsters')
-  .forEach((list) => new MutationObserver(markHealth).observe(list, { childList: true, subtree: true }));
-stage.addEventListener('input', markHealth);
+  .forEach((list) => new MutationObserver(fillBars).observe(list, { childList: true, subtree: true }));
+stage.addEventListener('input', fillBars);
 
 // Today's rolls need only the time. (Runs after party_roll_history.js wrote the full date.)
 const rolls = document.querySelector('.party-roll-entries');
