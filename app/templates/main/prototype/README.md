@@ -8,6 +8,8 @@ The party page in its own look, with a sidebar in place of the button row and th
 - Wiki, World Map and Whiteboard open pages of their own, so they are boxes, not entries of the list; the Warden's Invite
   players (copies the join code) is a fourth.
 - Backgrounds and Edit party are under Manage party.
+- The party's picture is over its name and its description over Characters, on phones too; a party without them shows
+  nothing in their place.
 - Phones get a bottom bar: Characters, Actions, Journal and More (the whole list).
 
 Run: `KW_SEED_PLAY=1 .claude/skills/kettlewright-dev/scripts/devsite.sh reset` (it recreates the dev database), log in
