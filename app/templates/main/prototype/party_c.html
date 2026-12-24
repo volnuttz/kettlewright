@@ -1,0 +1,81 @@
+{# PROTOTYPE: the party page with a sidebar. The sections stay on this page; the three buttons open their own. #}
+{% extends "base.html" %}
+{% from 'partial/star_button.html' import star_button with context %}
+{% macro tab(key, icon, label, count=0, first=false) %}
+<button type="button" class="pp-item" id="{{ key }}-tab" role="tab" aria-selected="{{ 'true' if first else 'false' }}" aria-controls="{{ key }}"{% if not first %} tabindex="-1"{% endif %}><i class="fa-solid {{ icon }}" aria-hidden="true"></i> <span>{{ label }}</span>{% if count %} <small>{{ count }}</small>{% endif %}</button>
+{% endmacro %}
+{% block content %}
+{% include 'main/prototype/_boot.html' %}
+<section class="body-container">
+<div id="party-form" class="party-view-sheet pp{% if not is_owner %} pp-player{% endif %}">
+  <div class="pp-side">
+    {% if party.campaign and is_owner %}<nav class="party-campaign-crumb" aria-label="{{ _('Campaign') }}"><a href="{{ url_for('campaigns.lobby', campaign_id=party.campaign_id) }}">← {{ party.campaign.name }}</a></nav>{% endif %}
+    <h1 class="title"><span>{{ party.name|markdown_inline }}</span> {% if starred is not none %}{{ star_button('party', party.id, starred=starred) }}{% endif %}</h1>
+    {% include 'partial/partyview/calendar.html' %}
+    {% if is_owner %}<button type="button" class="kw-button is-primary" id="warden-dice-button" aria-haspopup="dialog" aria-controls="dice-modal"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{ _('Roll dice') }}</button>{% endif %}
+    <div class="pp-nav" id="pp-nav">
+      <div id="party-tabs" role="tablist" aria-orientation="vertical" aria-label="{{_('Party sections')}}">
+        {{ tab('characters', 'fa-users', _('Characters'), first=true) }}
+        {% if is_owner %}{{ tab('procedures', 'fa-compass', _('Actions')) }}{% endif %}
+        {{ tab('storage', 'fa-box-open', _('Shared gear')) }}
+        {% if is_owner %}{{ tab('monsters', 'fa-dragon', _('Monsters')) }}{% endif %}
+        {% if can_view_rolls %}
+        <div class="pp-rule" role="presentation"></div>
+        {{ tab('journal', 'fa-feather-pointed', _('Journal')) }}
+        {% if jobs is not none %}{{ tab('jobs', 'fa-scroll', _('Jobs'), jobs.posted|length) }}{% endif %}
+        {{ tab('roll-history', 'fa-clock-rotate-left', _('Roll history')) }}
+        {% endif %}
+      </div>
+      {% if can_view_rolls %}
+      <div class="pp-rule"></div>
+      <div class="pp-doors">
+        <a href="{{ url_for('campaigns.party_wiki', party_id=party.id) }}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ _('Wiki') }}</a>
+        <a href="{{ url_for('campaigns.party_maps', party_id=party.id) }}"><i class="fa-solid fa-map" aria-hidden="true"></i> {{ _('World Map') }}</a>
+        <a href="{{ url_for('party.shared_map', party_id=party.id) }}"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i> {{ _('Whiteboard') }}</a>
+      </div>
+      {% endif %}
+      {% if is_owner %}
+      <details class="pp-manage">
+        <summary class="pp-item"><i class="fa-solid fa-gear" aria-hidden="true"></i> <span>{{ _('Manage party') }}</span><i class="fa-solid fa-chevron-down pp-end" aria-hidden="true"></i></summary>
+        <div class="pp-manage-list">{% include 'main/prototype/_manage.html' %}</div>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+  {% include 'main/prototype/_dialogs.html' %}
+
+  <div class="pp-stage">
+    <div id="characters" class="party-tab-panel" role="tabpanel" aria-labelledby="characters-tab">
+      <div class="pp-section-head"><h2>{{ _('Characters') }}</h2>{% include 'main/prototype/_collect.html' %}</div>
+      {% include 'main/prototype/_members.html' %}
+      {% include "partial/companions/hirelings.html" %}
+    </div>
+    <div id="storage" class="party-tab-panel" role="tabpanel" aria-labelledby="storage-tab" hidden><div class="pp-section-head"><h2>{{ _('Shared gear') }}</h2></div>{% include 'main/prototype/_storage.html' %}</div>
+    {% if is_owner %}
+    <div id="procedures" class="party-tab-panel" role="tabpanel" aria-labelledby="procedures-tab" hidden>
+      <div class="pp-section-head"><h2>{{ _('Actions') }}</h2>{% include 'main/prototype/_place.html' %}</div>
+      {% if game_system.has('wilderness') %}{% include "partial/partyview/wilderness.html" %}{% endif %}
+      {% if game_system.has('dungeon_turns') %}{% include "partial/partyview/dungeon.html" %}{% endif %}
+      {% include "partial/partyview/system_procedures.html" %}
+    </div>
+    <div id="monsters" class="party-tab-panel party-monster-panel" role="tabpanel" aria-labelledby="monsters-tab" hidden><div class="pp-section-head"><h2>{{ _('Monsters') }}</h2></div>
+      <div id="party-monsters">{% with lazy_choices=true %}{% include 'partial/companions/monster_catalog.html' %}{% endwith %}</div></div>
+    {% endif %}
+    {% if can_view_rolls %}
+    <div id="roll-history" class="party-tab-panel" role="tabpanel" aria-labelledby="roll-history-tab" hidden><div class="pp-section-head"><h2>{{ _('Roll history') }}</h2></div>{% include "partial/partyview/roll_history.html" %}</div>
+    <div id="journal" class="party-tab-panel" role="tabpanel" aria-labelledby="journal-tab" hidden><div class="pp-section-head"><h2>{{ _('Journal') }}</h2></div>{% include "partial/partyview/journal.html" %}</div>
+    {% endif %}
+    {% if jobs is not none %}<div id="jobs" class="party-tab-panel party-jobs" role="tabpanel" aria-labelledby="jobs-tab" hidden><div class="pp-section-head"><h2>{{ _('Jobs') }}</h2></div>{% include "partial/partyview/jobs.html" %}</div>{% endif %}
+  </div>
+
+  {# Phones: the most used, and the whole list under More. #}
+  <nav class="pp-bottom" aria-label="{{ _('Party sections') }}">
+    <button type="button" data-pp-tab="characters-tab"><i class="fa-solid fa-users" aria-hidden="true"></i>{{ _('Characters') }}</button>
+    {% if is_owner %}<button type="button" data-pp-tab="procedures-tab"><i class="fa-solid fa-compass" aria-hidden="true"></i>{{ _('Actions') }}</button>
+    {% elif can_view_rolls %}<button type="button" data-pp-tab="journal-tab"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>{{ _('Journal') }}</button>{% endif %}
+    <button type="button" data-pp-tab="storage-tab"><i class="fa-solid fa-box-open" aria-hidden="true"></i>{{ _('Gear') }}</button>
+    <button type="button" id="pp-more" aria-expanded="false" aria-controls="pp-nav"><i class="fa-solid fa-bars" aria-hidden="true"></i>{{ _('More') }}</button>
+  </nav>
+</div>
+</section>
+{% endblock %}

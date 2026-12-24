@@ -1,0 +1,7 @@
+{# PROTOTYPE. Where the party is decides which actions show: never the dungeon's and the wilderness's at once. #}
+{% if game_system.has('dungeon_turns') and game_system.has('wilderness') %}
+<div class="kw-switch pp-place" role="radiogroup" aria-label="{{ _('Where is the party?') }}">
+  <label><input type="radio" name="pp-place" value="wilderness" checked><span><i class="fa-solid fa-tree" aria-hidden="true"></i> {{ _('Wilderness') }}</span></label>
+  <label><input type="radio" name="pp-place" value="dungeon"><span><i class="fa-solid fa-dungeon" aria-hidden="true"></i> {{ _('Dungeon') }}</span></label>
+</div>
+{% endif %}

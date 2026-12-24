@@ -1,0 +1,189 @@
+/* PROTOTYPE (templates/main/prototype): the party page with a sidebar, in today's look. Throwaway: plain nested CSS,
+   an id deep to outrank party.scss and sheet-clean.scss. */
+.pp {
+  --line: color-mix(in srgb, var(--fg) 16%, transparent);
+  --soft: color-mix(in srgb, var(--fg) 5%, transparent);
+  --muted: color-mix(in srgb, var(--fg) 64%, transparent);
+  --hurt: #c0612b;
+  --down: #a33b3b;
+}
+body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
+
+#party-form.pp { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 3.2rem; align-items: start; box-sizing: border-box; width: 100%; max-width: 1280px;
+  margin: 0 auto; padding: 0 2.4rem 4rem; border: 0; background: none; box-shadow: none; text-align: left; }
+.pp .party-section, .pp .monster-roster { margin: 0; padding: 0; }
+.pp h2 { margin: 0; }
+.pp .pp-stage h2:not(.kw-label) { font-size: 2.4rem; font-style: normal; }
+
+/* ---------- Sidebar ---------- */
+.pp .pp-side { position: sticky; top: 1.6rem; }
+.pp .party-campaign-crumb { margin: 0 0 .4rem; }
+.pp h1.title { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 0; font-size: 2.2rem; line-height: 1.15; text-align: left;
+  .star-button { flex: none; margin: 0; font-size: 1.6rem; } }
+
+/* The day in two lines: the date, then the watch and the moon. The rest is in the calendar it opens. */
+.pp .party-calendar { position: relative; margin: .6rem 0 0; font-size: 1.4rem; }
+.pp .party-calendar-row { position: static; display: block; }
+.pp .party-cal-item { padding: 0; border: 0; border-radius: 4px; }
+.pp .party-date { display: flex; flex-wrap: wrap; gap: .1rem 1rem;
+  > i, .party-season { display: none; } strong { flex: 1 0 100%; box-sizing: border-box; padding-right: 3.2rem; font-size: 1.5rem; }
+  .party-watch { order: 1; } .party-moon-item { order: 2; } }
+.pp a.party-date:hover strong { text-decoration: underline; }
+.pp .party-tally { display: none; }
+.pp .party-calendar-edit { position: static; > summary { position: absolute; top: -.3rem; right: 0; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    width: 30px; height: 30px; margin: 0; padding: 0 !important; border-radius: 6px; font-size: 0 !important; i { font-size: 1.3rem; } &:hover { background: var(--soft); } } }
+
+.pp .kw-button.is-primary { width: 100%; margin: 1.4rem 0 0; border-color: var(--fg) !important; background: var(--fg) !important; color: var(--bg) !important; }
+.pp .pp-nav { margin-top: 1.2rem; }
+.pp .pp-rule { height: 1px; margin: .8rem 1rem; background: var(--line); }
+.pp.pp .pp-item { display: flex; align-items: center; gap: 1rem; box-sizing: border-box; width: 100%; max-width: none; min-width: 0; min-height: 38px; margin: 0; padding: .4rem 1rem;
+  border: 0; border-radius: 6px; box-shadow: none; background: transparent; color: var(--fg); font: inherit; font-size: 1.6rem; font-weight: 400; text-align: left; text-decoration: none;
+  white-space: nowrap; cursor: pointer; list-style: none;
+  &::-webkit-details-marker, &::before, &::after { display: none; }
+  > i:first-child { flex: none; width: 1.4em; text-align: center; opacity: .7; font-size: .9em; }
+  > small, > .pp-end { margin-left: auto; }
+  > small { color: var(--muted); font-size: 1.4rem; font-weight: 600; }
+  > .pp-end { font-size: .7em; opacity: .5; }
+  &:hover { background: var(--soft); color: var(--fg); }
+  &:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+  &[aria-selected=true] { background: var(--fg); color: var(--bg); font-weight: 600; > i:first-child { opacity: 1; } > small { color: inherit; } } }
+
+/* What opens a page of its own: three small buttons, apart from the sections. */
+.pp .pp-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
+  a { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .9rem .2rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--form-bg); color: var(--fg);
+    font-size: 1.25rem; line-height: 1.2; text-align: center; text-decoration: none;
+    i { font-size: 1.7rem; opacity: .8; } &:hover { border-color: var(--fg); } &:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; } } }
+
+.pp .pp-manage { position: relative; margin: .8rem 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.pp .pp-manage[open] > .pp-item { background: var(--soft); }
+.pp .pp-manage-list { position: absolute; z-index: 30; bottom: calc(100% + 4px); left: 0; right: 0; padding: .6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .16); }
+
+/* ---------- The section on show ---------- */
+.pp .pp-stage { box-sizing: border-box; min-width: 0; min-height: 60vh; padding: 2.2rem 2.8rem 2.8rem; border: 1px solid var(--line); border-radius: 14px; background: var(--form-bg); }
+.pp .pp-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; min-height: 4rem; margin-bottom: 1.2rem; }
+
+/* A quiet action: words and an icon, no box. */
+.pp.pp .pp-quiet, .pp#party-form #party-hirelings .party-section-action.kw-add, .pp#party-form .monster-roster-bar .kw-add, .pp#party-form form.wilderness-watch .button {
+  display: inline-flex; align-items: center; gap: .5em; width: auto; min-width: 0; min-height: 36px; margin: 0; padding: .3rem .8rem;
+  border: 0 !important; border-radius: 6px; box-shadow: none; background: transparent !important; color: var(--fg) !important; font-size: 1.5rem; font-weight: 600;
+  &:hover { background: var(--soft) !important; } }
+@media (pointer: coarse) { .pp.pp .pp-quiet, .pp.pp .pp-item { min-height: 44px; } }
+
+/* ---------- One card for everyone: characters, hirelings and monsters ---------- */
+.pp#party-form #party-members #party-members-content, .pp#party-form .companion-cards.companion-compact {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 1.2rem; margin: 0; padding: 0; border: 0; }
+.pp#party-form #party-members #party-members-content .party-member, .pp#party-form .companion-compact .companion-card {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 1.2rem 1rem; box-sizing: border-box; width: 100%; max-width: none; min-height: 0; margin: 0; padding: 1.4rem 1.6rem;
+  border: 1px solid var(--line); border-radius: 10px; outline: 0; box-shadow: none; background: var(--bg);
+  &[data-health=down] { border-color: var(--down); background: color-mix(in srgb, var(--down) 5%, var(--bg)); } }
+.pp-player#party-form #party-members .party-member:has(.quick-stat-form) { order: -1; }
+
+.pp#party-form #party-members .party-member-identity, .pp#party-form .companion-compact .companion-identity { display: flex; flex-direction: row; align-items: center; gap: 1.2rem; min-width: 0; text-align: left; }
+.pp#party-form #party-members .party-member-identity small { display: inline-block; margin-top: .2rem; padding: 0 .7rem; border-radius: 999px; background: color-mix(in srgb, var(--down) 14%, transparent); color: var(--down); font-size: 1.2rem; font-weight: 700; }
+.pp#party-form #party-members .party-member-portrait, .pp#party-form .companion-compact .companion-card-portrait { display: block; flex: none; width: 52px; height: 52px; margin: 0; }
+.pp#party-form #party-members .party-member-name, .pp#party-form .companion-compact h4 a { color: var(--fg); font-family: inherit; font-size: 1.7rem; font-weight: 700; text-decoration: none; &:hover { text-decoration: underline; } }
+.pp#party-form .companion-compact h4 { font-family: inherit; }
+.pp#party-form #party-members .party-member-background, .pp#party-form .companion-compact .companion-identity p { margin: 0; color: var(--muted); font-size: 1.3rem; }
+.pp#party-form #party-members .party-presence:not(.is-online) { display: none; }
+
+/* The corner: the bag and its room, or a hireling's pay. */
+.pp#party-form #party-members .party-member-inventory { grid-row: 1; grid-column: 2; display: flex; flex-direction: column; align-items: flex-end; align-self: center; gap: 0;
+  p { margin: 0; color: var(--muted); font-size: 1.2rem; white-space: nowrap; } }
+.pp .party-member-inventory-link { display: flex; align-items: center; justify-content: flex-end; width: 32px; height: 28px; svg { width: 20px; height: 20px; } }
+.pp#party-form .companion-compact .companion-hire-cost { grid-row: 1; grid-column: 2; margin: 0; color: var(--muted); font-size: 1.2rem; }
+
+/* HP on its own line with a bar; the rest under it. */
+.pp#party-form #party-members .party-member-stats, .pp#party-form .companion-compact .companion-stats {
+  grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-areas: none; justify-content: stretch; gap: 1rem .4rem; width: 100%; text-align: center; }
+.pp#party-form #party-members .party-member-stat, .pp#party-form .companion-compact :is(.companion-stat, .companion-stat-form) {
+  grid-area: auto; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 1.6rem; font-style: normal; text-align: center;
+  form { display: block; margin: 0; padding: 0; background: none; }
+  .party-stat-label, label { display: block; width: 100%; min-width: 0; max-width: none; min-height: 0; margin: 0; padding: 0; color: var(--muted); font-size: 1.1rem; font-weight: 700; letter-spacing: .06em; line-height: 1.6; text-align: center; text-transform: uppercase; }
+  .quick-stat-value { display: flex; align-items: baseline; justify-content: center; min-height: 0; font-size: 1.6rem; font-style: normal; font-weight: 700; line-height: 2.6rem; span { color: var(--muted); font-size: 1.4rem; font-weight: 400; } }
+  input[type=number] { width: 2.4rem; min-width: 1.2rem; max-width: 4rem; @supports (field-sizing: content) { width: auto; } height: 2.4rem; min-height: 0; margin: 0; padding: 0; border: 0; border-bottom: 1px dashed var(--muted); border-radius: 0; background: transparent; box-shadow: none;
+    color: var(--fg); font-size: 1.6rem !important; font-style: normal; font-weight: 700; text-align: center; field-sizing: content; &:is(:hover, :focus) { background: var(--soft); } }
+  > span:not(.party-stat-label, .quick-stat-value, .companion-save-status) { display: block; font-weight: 700; line-height: 2.6rem; }
+  .companion-save-status:empty { display: none; } }
+.pp#party-form #party-members .party-member-stat:first-child, .pp#party-form .companion-compact .companion-stats > :first-child {
+  grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem;
+  form { display: contents; }
+  .party-stat-label, label { grid-area: 1 / 1; font-size: 1.3rem; }
+  .quick-stat-value, > span:not(.party-stat-label, .companion-save-status) { grid-area: 1 / 3; }
+  .companion-save-status { grid-column: 1 / -1; }
+  &::before { display: none; }
+  &::after { content: ""; grid-area: 1 / 2; display: block; height: 8px; border-radius: 9px;
+    background: linear-gradient(var(--bar, color-mix(in srgb, var(--fg) 55%, transparent)) 0 0) 0 / var(--hp, 100%) 100% no-repeat var(--track, color-mix(in srgb, var(--fg) 12%, transparent)); } }
+.pp [data-health=hurt] { --bar: var(--hurt); }
+.pp [data-health=down] { --bar: var(--down); --track: color-mix(in srgb, var(--down) 25%, transparent); }
+.pp#party-form [data-health=down] :is(.party-member-stat, .companion-stat-form, .companion-stat):first-child { .quick-stat-value, input { color: var(--down) !important; } }
+.pp#party-form #party-members .party-stat-warning { grid-column: 1 / -1; color: var(--down); font-size: 1.2rem; }
+
+.pp#party-form #party-hirelings { margin-top: 2.8rem; > h3 { min-height: 3.6rem; display: flex; align-items: center; margin-bottom: .4rem; } }
+.pp .monster-roster-bar { position: absolute; top: -5.2rem; right: 0; margin: 0; }
+.pp .monster-roster { position: relative; }
+.pp .companion-visibility { display: none; }
+.pp#party-form .companion-compact .companion-monster-notes { margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--line); font-size: 1.4rem; > p { margin: 0; font-size: 1.5rem; } }
+.pp .monster-attack-rolls button { min-width: 0; min-height: 32px; padding: .3rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--fg); font-size: 1.3rem; &:hover { border-color: var(--fg); } }
+
+/* ---------- Shared gear: only what is there; a row's tools wait for the pointer. ---------- */
+.pp#party-form #inventory-container { padding: 0;
+  .inventory-header { padding: .6rem 1rem; border: 0; border-radius: 6px; background: var(--soft); }
+  .inventory-container-title { font-size: 1.6rem; font-style: normal; }
+  .inventory-item-container { min-height: 4rem; padding: 0 1rem; font-size: 1.6rem; }
+  .inventory-item-container:has(> .inventory-item-text:empty) { display: none; }
+  .inventory-footer { margin: 1.4rem 0 0; padding: 0; border: 0; }
+  .storage-empty { padding: 1.4rem; } }
+@media (hover: hover) and (pointer: fine) {
+  .pp .inventory-item-button-container { opacity: .35; }
+  .pp .inventory-item-container:is(:hover, :focus-within) .inventory-item-button-container { opacity: 1; }
+}
+
+/* ---------- Actions: the whole tile is the button, for the place the party is in. ---------- */
+.pp:has(.pp-place input[value=wilderness]:checked) .dungeon-actions,
+.pp:has(.pp-place input[value=dungeon]:checked) .wilderness-actions:not(.dungeon-actions) { display: none; }
+.pp#party-form .wilderness-actions { .party-section-heading, .wilderness-intro { display: none; } }
+.pp form.wilderness-watch { display: flex; align-items: center; justify-content: space-between; margin: 0 0 1.2rem; padding: .4rem .6rem .4rem 1.4rem; border-radius: 8px; background: var(--soft); }
+.pp .wilderness-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+.pp .wilderness-tile { position: relative; flex-wrap: nowrap; padding: 1.4rem; border: 1px solid var(--line); border-radius: 10px; box-shadow: none !important; background: var(--bg);
+  &:has(> .button:hover) { border-color: var(--fg); background: var(--soft); }
+  &:has(> .button:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .wilderness-tile-text h4 { font-size: 1.7rem; } .wilderness-tile-text p { margin: 0; font-size: 1.35rem; line-height: 1.35; }
+  > .button { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; opacity: 0; } }
+.pp .wilderness-event-bar { gap: .8rem 1.2rem; margin: 1rem 0 0; padding: 1.4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  h4 { font-size: 1.7rem; } p { font-size: 1.35rem; line-height: 1.35; } .wilderness-choice { font-size: 1.4rem; }
+  > .button { min-height: 36px; padding: .3rem 1.1rem; font-size: 1.5rem; } }
+
+/* ---------- Rolls, journal ---------- */
+.pp#party-form #party-roll-history { .party-section-content { padding: 0; } .party-roll-controls { margin: 0 0 .6rem; color: var(--muted); font-size: 1.3rem; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.6rem; align-items: baseline; padding: .9rem 0; border-bottom: 1px solid var(--line); font-size: 1.5rem; line-height: 1.45; }
+  time { color: var(--muted); font-size: 1.2rem; white-space: nowrap; } }
+.pp .journal-head > .party-section-heading { display: none; }
+
+.pp .pp-bottom { display: none; }
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 900px) and (min-width: 701px) { #party-form.pp { grid-template-columns: 20rem minmax(0, 1fr); gap: 1.6rem; padding: 0 1.2rem 4rem; } .pp .pp-stage { padding: 1.8rem; } }
+@media (max-width: 700px) {
+  #party-form.pp { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding: 0 1.2rem 9rem; }
+  .pp .pp-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; .party-campaign-crumb, .party-calendar { grid-column: 1 / -1; } }
+  .pp h1.title { justify-content: flex-start; font-size: 2.2rem; }
+  .pp .kw-button.is-primary { width: auto; min-height: 44px; margin: 0; padding: 0 1.2rem; grid-column: 2; }
+  .pp-side:has(.party-campaign-crumb) .kw-button.is-primary { grid-row: 2; } .pp-side:not(:has(.party-campaign-crumb)) .kw-button.is-primary { grid-row: 1; }
+  .pp .pp-place { font-size: 1.3rem; span { padding: .5rem .9rem; font-size: 1.3rem; } }
+  .pp .pp-stage { min-height: 0; padding: 0; border: 0; background: none; }
+  .pp .pp-section-head { min-height: 4.4rem; margin-bottom: .6rem; }
+  .pp .pp-stage h2:not(.kw-label) { font-size: 2.1rem; }
+  .pp .monster-roster-bar { top: -4.8rem; }
+  .pp .wilderness-tiles { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .pp#party-form #party-roll-history li { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  .pp .pp-nav { display: none; position: fixed; z-index: 39; inset: auto 0 6.4rem 0; max-height: 75vh; margin: 0; overflow: auto; padding: 1.2rem; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
+    background: var(--bg); box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); &.is-open { display: block; } }
+  .pp .pp-manage-list { position: static; padding: 0 0 0 1.6rem; border: 0; box-shadow: none; }
+  .pp .pp-bottom { position: fixed; z-index: 40; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); box-sizing: border-box; width: 100%; max-width: none; height: 6.4rem; margin: 0; padding: 0;
+    border-top: 1px solid var(--line); background: var(--bg);
+    button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; width: 100%; min-width: 0; max-width: none; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0;
+      background: none; box-shadow: none; color: var(--muted); font-size: 1.2rem; font-weight: 600; i { font-size: 2rem; }
+      &[data-current], &[aria-expanded=true] { color: var(--fg); box-shadow: inset 0 3px 0 var(--fg); } }
+    &:has([aria-expanded=true]) [data-pp-tab] { color: var(--muted); box-shadow: none; } }
+}

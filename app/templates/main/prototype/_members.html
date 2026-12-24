@@ -1,0 +1,6 @@
+{# PROTOTYPE. Today's live members list; the stylesheet lays it out as cards. #}
+<div id="party-members" class="party-compact" data-party-id="{{ party.id }}" data-members-url="{{ url_for('party.members', party_id=party.id) }}"
+     data-save-error="{{_('Unable to save this stat. Please try again.')}}" data-load-error="{{_('Unable to refresh party members.')}}" data-saved="{{_('Saved')}}">
+  <p class="party-members-status quick-stats-status" role="status" aria-live="polite"></p>
+  <div id="party-members-content">{% include "partial/partyview/members.html" %}</div>
+</div>

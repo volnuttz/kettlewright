@@ -1,12 +1,15 @@
-# PROTOTYPE: four ideas for the party page (throwaway)
+# PROTOTYPE: the party page with a sidebar (throwaway)
 
-Question: what if the party page were not a dashboard at all? On the real page, `?variant=1..4` (debug mode only; ← → flips):
+The party page in its own look, with a sidebar in place of the button row and the tabs: open it with `?variant=c`
+(debug mode only). Without it the page is today's.
 
-1. **Map**: the world fills the screen, the party stands on it, actions sit in a dock.
-2. **Conversation**: rolls, the Warden's actions and the journal are one thread, with a box to write in.
-3. **Story**: one sentence says how things stand, one question asks what to do.
-4. **Cards**: each character is a card on the table; HP is a row of hearts to click; events are drawn from a deck.
+- Characters, Actions, Shared gear and Monsters; then Journal, Jobs and Roll history: one section at a time.
+- Wiki, World Map and Whiteboard open pages of their own, so they are three buttons, not entries of the list.
+- Invite players, Backgrounds and Edit party are under Manage party.
+- Phones get a bottom bar: Characters, Actions, Gear and More (the whole list).
 
-`concepts.py` prepares the data, `_engine.html` holds the page's real action forms (hidden), `_shared.html` the character
-sheet and the drawer with everything else. Delete all of it once a direction is chosen; rewrite the winner properly.
-The first round (three re-arrangements of today's page) is in this branch's first commit.
+Run: `KW_SEED_PLAY=1 .claude/skills/kettlewright-dev/scripts/devsite.sh reset` (it recreates the dev database), log in
+as warden or ann, open `/users/warden/parties/twin-lakes/?variant=c`. It reuses the page's real partials, so actions
+really act. Files: this folder, `static/src/css/party-prototype.css`, `static/src/js/party-prototype.js`, and the switch
+in `blueprints/party/page.py` (party_view). Tried and dropped, in this branch's history: three tabs, a table screen, and
+four wholly new looks (map, conversation, story, cards).
