@@ -1,2 +1,0 @@
-{% if is_owner %}<button type="button" class="pp-quiet" aria-haspopup="dialog" hx-get="{{ url_for('party.collect_gold', party_id=party.id) }}" hx-target="#gold-collect-body"
-  onclick="document.getElementById('gold-collect-dialog').showModal()"><i class="fa-solid fa-coins" aria-hidden="true"></i> {{ _('Collect gold') }}</button>{% endif %}

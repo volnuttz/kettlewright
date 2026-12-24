@@ -204,13 +204,17 @@ def party_view(ownername: str, party_url: str) -> ResponseReturnValue:
     can_view_rolls = current_user.id in party_recipient_ids(party)
     # Party notes and revealed articles are read in the party wiki (#440); the page only links to it.
     campaign_enabled = can_view_rolls
-    # PROTOTYPE (templates/main/prototype): ?variant=a|b|c shows a redesign of this page, in debug mode only.
-    variant = request.args.get('variant') if current_app.debug else None
-    template = f'main/prototype/party_{variant}.html' if variant in ('a', 'b', 'c') else 'main/party_view.html'
+    # PROTOTYPE (templates/main/prototype): ?variant=1..4 shows a redesign of this page, in debug mode only.
+    from .concepts import VARIANTS, concept
+
+    variant = request.args.get('variant') if current_app.debug and can_view_rolls else None
+    template = f'main/prototype/concept_{variant}.html' if variant in VARIANTS else 'main/party_view.html'
     response = make_response(
         render_template(
             template,
             variant=variant,
+            variants=VARIANTS,
+            pc=concept(party, characters, connected_owners(party, characters)) if variant in VARIANTS else None,
             party_url=party_url,
             characters=characters,
             join_code=join_code,

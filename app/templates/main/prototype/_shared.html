@@ -1,0 +1,58 @@
+{# PROTOTYPE. A character's quick sheet, and one drawer with everything that is not needed at every moment. #}
+{% for p in pc.people %}
+{% set can = is_owner or p.mine %}
+<dialog class="pc-sheet" id="person-{{ p.id }}" aria-labelledby="person-{{ p.id }}-name">
+  <button type="button" class="pc-x" data-close aria-label="Close">×</button>
+  <div data-live="sheet-{{ p.id }}" class="pc-sheet-body" data-state="{{ p.state }}">
+    <img src="{{ p.portrait }}" alt="">
+    <h2 id="person-{{ p.id }}-name">{{ p.name }}</h2>
+    <p class="pc-sheet-what">{{ p.background }} · played by {{ p.player }}</p>
+    {% if can %}<div class="pc-hp" data-stat="hp" data-id="{{ p.id }}" data-max="{{ p.hp_max }}">
+      <button type="button" data-step="-1" aria-label="Lose 1 HP">−</button>
+      <p><strong>{{ p.hp }}</strong> of {{ p.hp_max }} HP</p>
+      <button type="button" data-step="1" aria-label="Gain 1 HP">+</button></div>
+    {% else %}<div class="pc-hp"><p><strong>{{ p.hp }}</strong> of {{ p.hp_max }} HP</p></div>{% endif %}
+    {% if p.conditions %}<p class="pc-sheet-cond">{{ p.conditions|join(' · ') }}</p>{% endif %}
+    <div class="pc-stats">{% for s in p.stats %}
+      <div data-stat="{{ s.key }}" data-id="{{ p.id }}" data-max="{{ s.max }}"><span>{{ s.abbr }}</span><p><strong>{{ s.now }}</strong>{% if s.now != s.max %} of {{ s.max }}{% endif %}</p>
+        {% if can %}<div class="pc-steps"><button type="button" data-step="-1" aria-label="{{ s.abbr }} −1">−</button><button type="button" data-step="1" aria-label="{{ s.abbr }} +1">+</button></div>{% endif %}</div>{% endfor %}
+    </div>
+    <p class="pc-sheet-line">Armor {{ p.armor }} · {{ p.gold }} gold · {{ p.free }} free slots</p>
+    <a class="pc-main" href="{{ p.url }}">Open full sheet</a>
+  </div>
+</dialog>
+{% endfor %}
+
+{% macro drawer(key, title) %}
+<dialog class="pc-drawer" id="drawer-{{ key }}" aria-labelledby="drawer-{{ key }}-title">
+  <div class="pc-drawer-head">{% if key != 'more' %}<button type="button" data-drawer="more" class="pc-back" aria-label="Back">←</button>{% endif %}
+    <h2 id="drawer-{{ key }}-title">{{ title }}</h2><button type="button" class="pc-x" data-close aria-label="Close">×</button></div>
+  <div class="pc-drawer-body">{{ caller() }}</div>
+</dialog>
+{% endmacro %}
+{% set stash = inventory.selected_container['items']|rejectattr('is_empty')|list %}
+{% call drawer('more', party.name) %}
+  <h3>The party</h3>
+  <button type="button" data-drawer="gear"><i class="fa-solid fa-box-open"></i> Shared gear <small>{{ stash|length }} items</small></button>
+  <button type="button" data-drawer="helpers"><i class="fa-solid fa-person-hiking"></i> Hirelings <small>{{ party.hirelings|length }}</small></button>
+  {% if jobs is not none %}<button type="button" data-drawer="jobs"><i class="fa-solid fa-scroll"></i> Jobs <small>{{ jobs.posted|length }} open</small></button>{% endif %}
+  <button type="button" data-drawer="journal"><i class="fa-solid fa-feather-pointed"></i> Journal</button>
+  <h3>The world</h3>
+  <a href="{{ url_for('campaigns.party_maps', party_id=party.id) }}"><i class="fa-solid fa-map"></i> Maps</a>
+  <a href="{{ url_for('campaigns.party_wiki', party_id=party.id) }}"><i class="fa-solid fa-book-open"></i> What we know <small>wiki</small></a>
+  <a href="{{ url_for('party.calendar_page', party_id=party.id) }}"><i class="fa-solid fa-calendar-day"></i> Calendar</a>
+  <a href="{{ url_for('party.shared_map', party_id=party.id) }}"><i class="fa-solid fa-chalkboard"></i> Whiteboard</a>
+  {% if is_owner %}<h3>Only you, the Warden</h3>
+  <button type="button" data-drawer="monsters"><i class="fa-solid fa-dragon"></i> Monsters</button>
+  <button type="button" hx-get="{{ url_for('party.collect_gold', party_id=party.id) if false else '/party/%d/collect'|format(party.id) }}" hx-target="#gold-collect-body" data-dialog="gold-collect-dialog"><i class="fa-solid fa-coins"></i> Collect money</button>
+  <button type="button" id="join-code-button"><i class="fa-solid fa-user-plus"></i> Invite players</button>
+  {% if backgrounds %}<button type="button" data-dialog="backgrounds-dialog"><i class="fa-solid fa-user-gear"></i> Backgrounds</button>{% endif %}
+  <a href="{{ url_for('party.party_edit', ownername=ownername, party_url=party.party_url) }}"><i class="fa-solid fa-pen"></i> Edit party</a>{% endif %}
+{% endcall %}
+{% call drawer('gear', 'Shared gear') %}<div id="inventory-container">{% if is_owner or is_subowner %}{% include 'partial/partyedit/inventory.html' %}{% else %}{% include 'partial/partyview/inventory.html' %}{% endif %}</div>{% endcall %}
+{% call drawer('helpers', 'Hirelings') %}{% include 'partial/companions/hirelings.html' %}{% endcall %}
+{% if jobs is not none %}{% call drawer('jobs', 'Jobs') %}<div class="party-jobs">{% include 'partial/partyview/jobs.html' %}</div>{% endcall %}{% endif %}
+{% call drawer('journal', 'Journal') %}{% include 'partial/partyview/journal.html' %}{% endcall %}
+{% if is_owner %}{% call drawer('monsters', 'Monsters') %}<div id="party-monsters">{% with lazy_choices=true %}{% include 'partial/companions/monster_catalog.html' %}{% endwith %}</div>{% endcall %}{% endif %}
+<div id="pc-switcher" data-variant="{{ variant }}"><button type="button" data-flip="-1" aria-label="Previous">←</button>
+  <span><b>{{ variant }}</b> {{ variants[variant] }}</span><button type="button" data-flip="1" aria-label="Next">→</button></div>

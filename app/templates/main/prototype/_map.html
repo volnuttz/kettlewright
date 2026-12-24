@@ -1,0 +1,25 @@
+{# PROTOTYPE. The hexes round the party, drawn in ink on flat colour. #}
+{% set m = pc.map %}
+<svg class="mp-svg" viewBox="{{ m.here.x - 520 }} {{ m.here.y - 300 }} 1040 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map: {{ m.title }}">
+  <defs>
+    <g id="t-forest"><path d="M-22 14v-6M-22 8l-9 0 9-22 9 22zM2 20v-6M2 14l-11 0 11-28 11 28zM25 12v-5M25 7l-8 0 8-20 8 20z"/></g>
+    <g id="t-hills"><path d="M-34 12q14-26 28 0M-10 14q17-32 36 0M-4 8q4-8 9-11"/></g>
+    <g id="t-mountains"><path d="M-34 16l18-34 12 22M-14 18l20-42 24 42M6-24l-3 14 6 4-3 10"/></g>
+    <g id="t-swamp"><path d="M-26 10h20M-20 10v-14M-16 10l5-13M-24 10l-5-10M6 18h22M14 18v-15M18 18l6-13M10 18l-5-10M-2-12h16M4-12v-10M8-12l4-8"/></g>
+    <g id="t-water"><path d="M-30-6q7-8 14 0t14 0 14 0 14 0M-22 10q7-8 14 0t14 0 14 0"/></g>
+    <g id="t-plains"><path d="M-22 6l3-9 3 9M10-6l3-9 3 9M6 16l3-9 3 9"/></g>
+    <g id="t-desert"><path d="M-30 4q14-12 28 0t28 0M-16 16q10-8 20 0"/></g>
+    <g id="t-tundra"><path d="M-18-6v14M-24-2l12 6M-12-2l-12 6M12 0v14M6 4l12 6M18 4l-12 6"/></g>
+  </defs>
+  {% for c in m.cells if c.known or is_owner %}
+  <g class="hx t-{{ c.terrain or 'none' }}{% if not c.known %} is-fog{% endif %}{% if c.near %} is-near{% endif %}" data-hex="{{ c.key }}" data-name="{{ c.name or (c.terrain or 'open land')|capitalize }}"
+     data-known="{{ c.known|int }}"{% if c.here %} data-here{% endif %}{% if c.near and not c.here %} tabindex="0" role="button" aria-label="{{ c.name or c.terrain or 'Unknown' }}"{% endif %}>
+    <polygon points="{{ c.points }}"/>
+    {% if c.terrain and not c.here %}<use href="#t-{{ c.terrain }}" x="{{ c.x }}" y="{{ c.y - (12 if c.name else 0) }}"/>{% endif %}
+  </g>{% endfor %}
+  {% for c in m.cells if c.near and not c.known and not is_owner %}
+  <g class="hx is-unknown is-near" data-hex="{{ c.key }}" data-name="Unknown land" data-known="0" tabindex="0" role="button" aria-label="Unknown land"><polygon points="{{ c.points }}"/><text x="{{ c.x }}" y="{{ c.y + 9 }}">?</text></g>{% endfor %}
+  {% for c in m.cells if c.name and not c.here and (c.known or is_owner) %}<text class="mp-name{% if not c.known %} is-fog{% endif %}" x="{{ c.x }}" y="{{ c.y + 36 }}">{{ c.name }}</text>{% endfor %}
+  <polyline class="mp-trail" points="{{ m.trail }}"/>
+  <g class="mp-token" transform="translate({{ m.here.x }} {{ m.here.y }})"><circle class="mp-pulse" r="36"/><circle r="30"/><path d="M0-17v-5M-7-12h14l3 6v14l-3 5h-14l-3-5v-14z"/><path class="mp-flame" d="M0 7c-6-3-4-9 0-14 4 5 6 11 0 14z"/></g>
+</svg>

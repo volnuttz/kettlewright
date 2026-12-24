@@ -1,0 +1,39 @@
+{# PROTOTYPE 1: Map. #}
+{% extends "base.html" %}
+{% from 'main/prototype/_macros.html' import outdoors, underground, place_switch %}
+{% block content %}{% include 'main/prototype/_boot.html' %}
+<main class="pc pc-map{% if not is_owner %} is-player{% endif %}" data-party="{{ party.id }}">
+  {% if pc.map %}<div class="mp-world" data-travel-url="{{ pc.map.travel_url }}" data-map="{{ pc.map.id }}">{% include 'main/prototype/_map.html' %}</div>
+  {% else %}<div class="mp-world mp-none"><p>No map for this party yet.</p></div>{% endif %}
+  <section class="mp-where">
+    <a class="pc-home" href="{{ url_for('campaigns.index', view='parties') }}">← {{ party.name }}</a>
+    <h1>{{ pc.watch|capitalize }} {{ pc.place }}</h1>
+    {% if pc.when %}<p>{{ pc.when.text }} · {{ pc.when.moon.label }}</p>{% endif %}
+  </section>
+  <div class="mp-tools">
+    {% if is_owner %}<button type="button" data-act="dice"><i class="fa-solid fa-dice-d20"></i><span>Roll</span></button>{% endif %}
+    <button type="button" data-drawer="more"><i class="fa-solid fa-bars"></i><span>More</span></button>
+  </div>
+  {% if pc.last %}<p class="mp-last" data-live="last"><small>{{ pc.last.who }}{% if pc.last.what %} · {{ pc.last.what }}{% endif %}</small>{{ pc.last.number or pc.last.text or pc.last.title }}</p>{% endif %}
+  <div class="mp-pick" hidden><h2></h2><p></p><button type="button" class="pc-main" data-go></button></div>
+  <div class="mp-dock">
+    <ul class="mp-people" data-live="people">{% for p in pc.people %}
+      <li><button type="button" data-person="{{ p.id }}" data-state="{{ p.state }}" style="--hp:{{ p.share }}%" class="{{ 'is-mine' if p.mine }}">
+        <span class="mp-ring"><img src="{{ p.portrait }}" alt=""></span><strong>{{ p.first }}</strong><span>{{ p.hp }}/{{ p.hp_max }}{% if p.state == 'down' %} · down{% endif %}</span></button></li>{% endfor %}
+    </ul>
+    {% if is_owner %}
+    <div class="mp-verbs">
+      {{ place_switch() }}
+      <div class="mp-verb-row" data-place="outdoors">{% for act, name, icon, why in outdoors %}<button type="button" data-act="{{ act }}" title="{{ why }}"><i class="fa-solid {{ icon }}"></i>{{ name }}</button>{% endfor %}<button type="button" class="is-fate" data-send="event-outdoors" title="Roll on the events table"><i class="fa-solid fa-bolt"></i>Event</button></div>
+      <div class="mp-verb-row" data-place="underground">{% for act, name, icon, why in underground %}<button type="button" data-act="{{ act }}" title="{{ why }}"><i class="fa-solid {{ icon }}"></i>{{ name }}</button>{% endfor %}<button type="button" class="is-fate" data-send="event-underground" title="Roll on the events table"><i class="fa-solid fa-bolt"></i>Event</button></div>
+    </div>
+    {% elif pc.me %}
+    <div class="mp-verbs"><div class="mp-verb-row">
+      <a href="{{ pc.me.url }}"><i class="fa-solid fa-scroll"></i>My sheet</a>
+      <button type="button" data-drawer="journal"><i class="fa-solid fa-feather-pointed"></i>Journal</button>
+      <button type="button" data-drawer="gear"><i class="fa-solid fa-box-open"></i>Gear</button></div></div>
+    {% endif %}
+  </div>
+</main>
+{% include 'main/prototype/_engine.html' %}{% include 'main/prototype/_shared.html' %}
+{% endblock %}

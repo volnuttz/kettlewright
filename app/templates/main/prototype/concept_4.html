@@ -1,0 +1,38 @@
+{# PROTOTYPE 4: Cards. #}
+{% extends "base.html" %}
+{% from 'main/prototype/_macros.html' import outdoors, underground, place_switch %}
+{% block content %}{% include 'main/prototype/_boot.html' %}
+<main class="pc pc-cards{% if not is_owner %} is-player{% endif %}" data-party="{{ party.id }}">
+  <div class="cd-top"><a class="pc-home" href="{{ url_for('campaigns.index', view='parties') }}">←</a><h1>{{ party.name }}</h1>
+    <p>{{ pc.watch|capitalize }} {{ pc.place }}{% if pc.when %} <span>{{ pc.when.text }}</span>{% endif %}</p>
+    <button type="button" data-drawer="more">More</button></div>
+  <ul class="cd-table" data-live="people">{% for p in pc.people %}
+    <li class="cd-card{% if p.mine %} is-mine{% endif %}" data-state="{{ p.state }}">
+      <button type="button" class="cd-face" data-person="{{ p.id }}" aria-label="{{ p.name }}"><img src="{{ p.portrait }}" alt=""><strong>{{ p.name }}</strong><span>{{ p.background }}</span></button>
+      <div class="cd-hp" data-id="{{ p.id }}" aria-label="{{ p.hp }} of {{ p.hp_max }} HP">
+        {% if p.hp_max <= 8 %}{% for n in range(1, p.hp_max + 1) %}{% if is_owner or p.mine %}<button type="button" data-heart="{{ n }}" class="{{ 'is-on' if n <= p.hp }}" aria-label="{{ n }} HP"><i class="fa-solid fa-heart"></i></button>{% else %}<span class="{{ 'is-on' if n <= p.hp }}"><i class="fa-solid fa-heart"></i></span>{% endif %}{% endfor %}
+        {% else %}<b>{{ p.hp }}</b> / {{ p.hp_max }} <i class="fa-solid fa-heart"></i>{% endif %}</div>
+      <p class="cd-stats">{% for s in p.stats %}<span class="{{ 'is-low' if s.now < s.max }}"><small>{{ s.abbr }}</small>{{ s.now }}</span>{% endfor %}</p>
+      {% if p.state == 'down' or p.conditions %}<p class="cd-stamp">{{ 'Down' if p.state == 'down' else p.conditions[0] }}</p>{% endif %}
+    </li>{% endfor %}</ul>
+  <div class="cd-hand">
+    {% if is_owner %}
+    <div class="cd-play"><div class="cd-play-head"><h2>Play an action</h2>{{ place_switch() }}</div>
+      <div class="cd-row" data-place="outdoors">{% for act, name, icon, why in outdoors %}<button type="button" data-act="{{ act }}"><i class="fa-solid {{ icon }}"></i><strong>{{ name }}</strong><span>{{ why }}</span></button>{% endfor %}</div>
+      <div class="cd-row" data-place="underground">{% for act, name, icon, why in underground %}<button type="button" data-act="{{ act }}"><i class="fa-solid {{ icon }}"></i><strong>{{ name }}</strong><span>{{ why }}</span></button>{% endfor %}</div></div>
+    <div class="cd-fate"><h2>Fate</h2><div class="cd-row">
+      <button type="button" class="cd-deck" data-send="event-outdoors" data-place="outdoors"><strong>Draw an event</strong></button><button type="button" class="cd-deck" data-send="event-underground" data-place="underground"><strong>Draw an event</strong></button>
+      {% if pc.last %}<div class="cd-last" data-live="last"><small>{{ pc.last.what or pc.last.who }}</small><p>{{ pc.last.number or pc.last.text or pc.last.title }}</p></div>{% endif %}
+      <button type="button" class="cd-dice" data-act="dice"><i class="fa-solid fa-dice-d20"></i><strong>Roll</strong></button></div></div>
+    {% elif pc.me %}
+    <div class="cd-play"><div class="cd-play-head"><h2>Your hand</h2></div><div class="cd-row">
+      <a href="{{ pc.me.url }}"><i class="fa-solid fa-dice-d20"></i><strong>My sheet</strong><span>Roll, attack, use your pack.</span></a>
+      <button type="button" data-drawer="gear"><i class="fa-solid fa-box-open"></i><strong>Shared gear</strong><span>What you carry together.</span></button>
+      <button type="button" data-drawer="journal"><i class="fa-solid fa-feather-pointed"></i><strong>Journal</strong><span>Write what happened.</span></button>
+      <a href="{{ pc.map.url if pc.map else url_for('campaigns.party_maps', party_id=party.id) }}"><i class="fa-solid fa-map"></i><strong>Map</strong><span>Where you are.</span></a></div></div>
+    {% if pc.last %}<div class="cd-fate"><h2>Last played</h2><div class="cd-row"><div class="cd-last" data-live="last"><small>{{ pc.last.what or pc.last.who }}</small><p>{{ pc.last.number or pc.last.text or pc.last.title }}</p></div></div></div>{% endif %}
+    {% endif %}
+  </div>
+</main>
+{% include 'main/prototype/_engine.html' %}{% include 'main/prototype/_shared.html' %}
+{% endblock %}

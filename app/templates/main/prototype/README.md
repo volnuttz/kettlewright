@@ -1,13 +1,12 @@
-# PROTOTYPE: party page redesign (throwaway)
+# PROTOTYPE: four ideas for the party page (throwaway)
 
-Three variants of the party page on its own route, switchable with `?variant=a|b|c` (debug mode only) or the bar at the
-bottom (← →). Without `?variant=` the page is today's.
+Question: what if the party page were not a dashboard at all? On the real page, `?variant=1..4` (debug mode only; ← → flips):
 
-- **A, Three tabs**: one column; Party / Play / World, one main button, the rest in a ⋯ menu.
-- **B, Table screen**: no tabs; the roster and the scene on the left, the day, actions and rolls in a rail on the right.
-- **C, Sidebar**: grouped navigation (Play / World / Manage), one section at a time; a bottom bar on phones.
+1. **Map**: the world fills the screen, the party stands on it, actions sit in a dock.
+2. **Conversation**: rolls, the Warden's actions and the journal are one thread, with a box to write in.
+3. **Story**: one sentence says how things stand, one question asks what to do.
+4. **Cards**: each character is a card on the table; HP is a row of hearts to click; events are drawn from a deck.
 
-Run: `KW_SEED_PLAY=1 .claude/skills/kettlewright-dev/scripts/devsite.sh reset`, log in as warden or ann, open
-`/users/warden/parties/twin-lakes/?variant=a`. They reuse the page's real partials, so actions really act.
-Files: this folder, `static/src/css/party-prototype.css`, `static/src/js/party-prototype.js`, and the switch in
-`blueprints/party/page.py` (party_view).
+`concepts.py` prepares the data, `_engine.html` holds the page's real action forms (hidden), `_shared.html` the character
+sheet and the drawer with everything else. Delete all of it once a direction is chosen; rewrite the winner properly.
+The first round (three re-arrangements of today's page) is in this branch's first commit.

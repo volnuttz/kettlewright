@@ -1,0 +1,42 @@
+{# PROTOTYPE 3: Story. #}
+{% extends "base.html" %}
+{% from 'main/prototype/_macros.html' import outdoors, underground, place_switch %}
+{% block content %}{% include 'main/prototype/_boot.html' %}
+<main class="pc pc-story is-{{ pc.watch }}{% if not is_owner %} is-player{% endif %}" data-party="{{ party.id }}">
+  <section class="st-scene">
+    <div class="st-top"><a class="pc-home" href="{{ url_for('campaigns.index', view='parties') }}">← {{ party.name }}</a>
+      <button type="button" data-drawer="more">Everything else</button></div>
+    <svg class="st-land" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle class="st-sun" cx="1130" cy="150" r="56"/>
+      <path class="st-far" d="M0 250C110 190 170 230 260 200S430 130 540 190s170 40 260-10 190-50 290 20 220 10 350-30V420H0Z"/>
+      <path class="st-mid" d="M0 300C160 250 280 310 430 280s260-60 420-10 240 40 340 10 170-30 250-10V420H0Z"/>
+      <g class="st-trees"><path d="M90 300l16-46 16 46zM122 304l20-62 20 62zM166 304l14-42 14 42zM1240 292l18-54 18 54zM1274 296l22-68 22 68zM1322 292l15-46 15 46zM1356 292l18-52 18 52z"/></g>
+      <path class="st-near" d="M0 362C220 318 460 372 720 346S1200 330 1440 360V420H0Z"/>
+    </svg>
+    <ul class="st-people" data-live="people">{% for p in pc.people %}
+      <li><button type="button" data-person="{{ p.id }}" data-state="{{ p.state }}" style="--hp:{{ p.share / 100 }}"><img src="{{ p.portrait }}" alt=""></button></li>{% endfor %}</ul>
+  </section>
+  <ul class="st-names" data-live="names">{% for p in pc.people %}<li data-state="{{ p.state }}"><button type="button" data-person="{{ p.id }}"><strong>{{ p.first }}</strong><span>{% if p.state == 'down' %}Down{% else %}{{ p.hp }} of {{ p.hp_max }} HP{% endif %}</span></button></li>{% endfor %}</ul>
+  <section class="st-page">
+    <div data-live="tale">
+      <p class="st-tale">{{ {'morning': 'It is morning', 'afternoon': 'It is afternoon', 'night': 'Night has fallen'}[pc.watch] }} {{ pc.place }}{% if pc.near %}, not far from {{ pc.near }}{% endif %}.
+        {% for t in pc.troubles %}<strong class="is-{{ t.state }}">{{ t.names }} {{ t.verb }}.</strong> {% endfor %}</p>
+      {% if pc.last %}<p class="st-last">{% if pc.last.number %}{{ pc.last.who }} rolled {{ pc.last.number }} for {{ pc.last.what }}.{% else %}Last thing that happened: {{ pc.last.text or pc.last.title }}{% endif %}</p>{% endif %}
+    </div>
+    {% if is_owner %}
+    <div class="st-ask"><h1>What does the party do?</h1>{{ place_switch() }}</div>
+    <div class="st-choices" data-place="outdoors">{% for act, name, icon, why in outdoors %}<button type="button" data-act="{{ act }}"><strong>{{ name }}</strong><span>{{ why }}</span></button>{% endfor %}</div>
+    <div class="st-choices" data-place="underground">{% for act, name, icon, why in underground %}<button type="button" data-act="{{ act }}"><strong>{{ name }}</strong><span>{{ why }}</span></button>{% endfor %}</div>
+    <p class="st-or">Or <button type="button" data-act="dice">roll some dice</button>, <button type="button" data-send="event-outdoors" data-place="outdoors">see if something happens</button><button type="button" data-send="event-underground" data-place="underground">see if something happens</button>, or <button type="button" data-send="watch">{{ {'morning': 'wait until afternoon', 'afternoon': 'wait until night', 'night': 'wait for the new day'}[pc.watch] }}</button>.</p>
+    {% elif pc.me %}
+    <div class="st-ask"><h1>What do you do, {{ pc.me.first }}?</h1></div>
+    <div class="st-choices">
+      <a href="{{ pc.me.url }}"><strong>Roll or use something</strong><span>Your sheet: saves, attacks, your pack.</span></a>
+      <button type="button" data-drawer="journal"><strong>Write it down</strong><span>Add a page to the party's journal.</span></button>
+      <a href="{{ pc.map.url if pc.map else url_for('campaigns.party_maps', party_id=party.id) }}"><strong>Look at the map</strong><span>Where you are and where you have been.</span></a>
+      <button type="button" data-drawer="gear"><strong>Open the shared pack</strong><span>What the party carries together.</span></button>
+    </div>{% endif %}
+  </section>
+</main>
+{% include 'main/prototype/_engine.html' %}{% include 'main/prototype/_shared.html' %}
+{% endblock %}

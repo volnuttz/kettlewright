@@ -1,4 +1,0 @@
-{# PROTOTYPE. Not part of the design: flips between the variants (← →). #}
-{% set names = {'a': 'Three tabs', 'b': 'Table screen', 'c': 'Sidebar'} %}
-<div id="pp-switcher" data-variant="{{ variant }}"><button type="button" data-step="-1" aria-label="Previous">←</button>
-  <span><b>{{ variant|upper }}</b> {{ names[variant] }}</span><button type="button" data-step="1" aria-label="Next">→</button></div>
