@@ -119,7 +119,7 @@ body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
 .pp#party-form [data-health=down] :is(.party-member-stat, .companion-stat-form, .companion-stat):first-child { .quick-stat-value, input { color: var(--down) !important; } }
 .pp#party-form #party-members .party-stat-warning { grid-column: 1 / -1; color: var(--down); font-size: 1.2rem; }
 
-.pp#party-form #party-hirelings { margin-top: 2.8rem; > h3 { min-height: 3.6rem; display: flex; align-items: center; margin-bottom: .4rem; } }
+.pp#party-form :is(#party-hirelings, .pp-gear) { margin-top: 2.8rem; > h3 { min-height: 3.6rem; display: flex; align-items: center; margin-bottom: .4rem; } }
 .pp .monster-roster-bar { position: absolute; top: -5.2rem; right: 0; margin: 0; }
 .pp .monster-roster { position: relative; }
 .pp .companion-visibility { display: none; }
@@ -180,7 +180,7 @@ body.dark-mode .pp { --hurt: #e08a55; --down: #e08080; }
   .pp .pp-nav { display: none; position: fixed; z-index: 39; inset: auto 0 6.4rem 0; max-height: 75vh; margin: 0; overflow: auto; padding: 1.2rem; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0;
     background: var(--bg); box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); &.is-open { display: block; } }
   .pp .pp-manage-list { position: static; padding: 0 0 0 1.6rem; border: 0; box-shadow: none; }
-  .pp .pp-bottom { position: fixed; z-index: 40; inset: auto 0 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); box-sizing: border-box; width: 100%; max-width: none; height: 6.4rem; margin: 0; padding: 0;
+  .pp .pp-bottom { position: fixed; z-index: 40; inset: auto 0 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); box-sizing: border-box; width: 100%; max-width: none; height: 6.4rem; margin: 0; padding: 0;
     border-top: 1px solid var(--line); background: var(--bg);
     button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; width: 100%; min-width: 0; max-width: none; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0;
       background: none; box-shadow: none; color: var(--muted); font-size: 1.2rem; font-weight: 600; i { font-size: 2rem; }

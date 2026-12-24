@@ -17,7 +17,6 @@
       <div id="party-tabs" role="tablist" aria-orientation="vertical" aria-label="{{_('Party sections')}}">
         {{ tab('characters', 'fa-users', _('Characters'), first=true) }}
         {% if is_owner %}{{ tab('procedures', 'fa-compass', _('Actions')) }}{% endif %}
-        {{ tab('storage', 'fa-box-open', _('Shared gear')) }}
         {% if is_owner %}{{ tab('monsters', 'fa-dragon', _('Monsters')) }}{% endif %}
         {% if can_view_rolls %}
         <div class="pp-rule" role="presentation"></div>
@@ -49,8 +48,11 @@
       <div class="pp-section-head"><h2>{{ _('Characters') }}</h2>{% include 'main/prototype/_collect.html' %}</div>
       {% include 'main/prototype/_members.html' %}
       {% include "partial/companions/hirelings.html" %}
+      <section class="party-section pp-gear" aria-labelledby="pp-gear-title">
+        <h3 class="party-section-heading" id="pp-gear-title">{{ _('Shared gear') }}</h3>
+        {% include 'main/prototype/_storage.html' %}
+      </section>
     </div>
-    <div id="storage" class="party-tab-panel" role="tabpanel" aria-labelledby="storage-tab" hidden><div class="pp-section-head"><h2>{{ _('Shared gear') }}</h2></div>{% include 'main/prototype/_storage.html' %}</div>
     {% if is_owner %}
     <div id="procedures" class="party-tab-panel" role="tabpanel" aria-labelledby="procedures-tab" hidden>
       <div class="pp-section-head"><h2>{{ _('Actions') }}</h2>{% include 'main/prototype/_place.html' %}</div>
@@ -72,8 +74,9 @@
   <nav class="pp-bottom" aria-label="{{ _('Party sections') }}">
     <button type="button" data-pp-tab="characters-tab"><i class="fa-solid fa-users" aria-hidden="true"></i>{{ _('Characters') }}</button>
     {% if is_owner %}<button type="button" data-pp-tab="procedures-tab"><i class="fa-solid fa-compass" aria-hidden="true"></i>{{ _('Actions') }}</button>
-    {% elif can_view_rolls %}<button type="button" data-pp-tab="journal-tab"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>{{ _('Journal') }}</button>{% endif %}
-    <button type="button" data-pp-tab="storage-tab"><i class="fa-solid fa-box-open" aria-hidden="true"></i>{{ _('Gear') }}</button>
+    {% endif %}
+    {% if can_view_rolls %}<button type="button" data-pp-tab="journal-tab"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>{{ _('Journal') }}</button>{% endif %}
+    {% if can_view_rolls and not is_owner %}<button type="button" data-pp-tab="roll-history-tab"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>{{ _('Rolls') }}</button>{% endif %}
     <button type="button" id="pp-more" aria-expanded="false" aria-controls="pp-nav"><i class="fa-solid fa-bars" aria-hidden="true"></i>{{ _('More') }}</button>
   </nav>
 </div>
