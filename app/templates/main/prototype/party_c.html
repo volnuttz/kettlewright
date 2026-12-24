@@ -31,6 +31,7 @@
         <a href="{{ url_for('campaigns.party_wiki', party_id=party.id) }}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ _('Wiki') }}</a>
         <a href="{{ url_for('campaigns.party_maps', party_id=party.id) }}"><i class="fa-solid fa-map" aria-hidden="true"></i> {{ _('World Map') }}</a>
         <a href="{{ url_for('party.shared_map', party_id=party.id) }}"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i> {{ _('Whiteboard') }}</a>
+        {% if is_owner %}<button type="button" id="join-code-button" title="{{ _('Join Code') }}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> {{ _('Invite players') }}</button>{% endif %}
       </div>
       {% endif %}
       {% if is_owner %}

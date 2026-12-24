@@ -5,8 +5,9 @@ The party page in its own look, with a sidebar in place of the button row and th
 
 - Characters (with the hirelings and the shared gear), Actions and Monsters; then Journal, Jobs and Roll history: one
   section at a time.
-- Wiki, World Map and Whiteboard open pages of their own, so they are three buttons, not entries of the list.
-- Invite players, Backgrounds and Edit party are under Manage party.
+- Wiki, World Map and Whiteboard open pages of their own, so they are boxes, not entries of the list; the Warden's Invite
+  players (copies the join code) is a fourth.
+- Backgrounds and Edit party are under Manage party.
 - Phones get a bottom bar: Characters, Actions, Journal and More (the whole list).
 
 Run: `KW_SEED_PLAY=1 .claude/skills/kettlewright-dev/scripts/devsite.sh reset` (it recreates the dev database), log in
