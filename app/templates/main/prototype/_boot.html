@@ -1,0 +1,18 @@
+{# PROTOTYPE. What today's party page loads, unchanged, plus the prototype's own stylesheet and script. #}
+<script>
+  const party_id = `{{party.id}}`;
+  const username = `{{username}}`;
+  const url_name = `{{url_name}}`;
+  const selected_container = `{{inventory.selected_container["id"]}}`;
+  {% if is_owner %}var joinCode = `{{ join_code }}`;
+  const isOwner = "{{ is_owner }}";{% endif %}
+</script>
+<script src="{{ url_for('static', filename='src/js/party_view.js') }}" defer type="module"></script>
+<script src="{{ url_for('static', filename='src/js/party-prototype.js') }}" defer type="module"></script>
+{% if can_view_rolls %}<div id="party-item-roll" hidden data-url="{{ url_for('party.shared_map_roll', party_id=party.id) }}"
+  data-csrf="{{ roll_form.csrf_token.current_token if roll_form.csrf_token is defined else '' }}" data-error="{{ _('Unable to roll dice. Please try again.') }}"></div>{% endif %}
+<link rel="stylesheet" href="{{url_for('static', filename='src/css/campaigns.css')}}">
+<link rel="stylesheet" href="{{url_for('static', filename='src/css/party-prototype.css')}}">
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="toasts" role="status">
+  {% for message in messages %}<div class="toast" x-data="{open:true}" x-show="open" x-init="setTimeout(()=>open=false,6000)"><span>{{ message }}</span></div>{% endfor %}
+</div>{% endif %}{% endwith %}

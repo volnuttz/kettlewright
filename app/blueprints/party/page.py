@@ -8,6 +8,7 @@ import uuid
 
 from flask import (
     abort,
+    current_app,
     make_response,
     redirect,
     render_template,
@@ -203,9 +204,13 @@ def party_view(ownername: str, party_url: str) -> ResponseReturnValue:
     can_view_rolls = current_user.id in party_recipient_ids(party)
     # Party notes and revealed articles are read in the party wiki (#440); the page only links to it.
     campaign_enabled = can_view_rolls
+    # PROTOTYPE (templates/main/prototype): ?variant=a|b|c shows a redesign of this page, in debug mode only.
+    variant = request.args.get('variant') if current_app.debug else None
+    template = f'main/prototype/party_{variant}.html' if variant in ('a', 'b', 'c') else 'main/party_view.html'
     response = make_response(
         render_template(
-            'main/party_view.html',
+            template,
+            variant=variant,
             party_url=party_url,
             characters=characters,
             join_code=join_code,

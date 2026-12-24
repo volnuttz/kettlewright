@@ -1,0 +1,10 @@
+{# PROTOTYPE. The Warden's dialogs, opened from the ⋯ menu and the Roll button. #}
+{% if is_owner %}
+{% if backgrounds %}{% include "partial/partyview/backgrounds.html" %}{% endif %}
+<dialog class="create-dialog gold-dialog" id="gold-collect-dialog" aria-labelledby="gold-collect-title">
+  <h2 id="gold-collect-title"><i class="fa-solid fa-coins" aria-hidden="true"></i> {{ _('Collect') }}</h2>
+  <div id="gold-collect-body"></div>
+  {{ modal_close() }}
+</dialog>
+{% include 'partial/partyview/warden_dice.html' %}
+{% endif %}

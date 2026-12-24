@@ -10,10 +10,13 @@ Twin Lakes also has hex maps (#520), made through the app's own routes (seed_hex
 under fog with the party placed and a travel log) and "Frostspine Passes" (pointy top, private, a draft).
 "The Lakeshore Road" is a pointcrawl (forest kind) of four points and their paths, revealed to The Lamplighters with
 the party placed at the first point (#604: Travel between points, a journey in watches).
+KW_SEED_PLAY=1 also puts The Lamplighters mid-session (seed_play): two more characters (dan, eve), wounds and a
+condition, gear in storage, a hireling, monsters, jobs, journal entries and rolls.
 Run from the repo root with PYTHONPATH=. and the dev env (devsite.sh does this).
 """
 
 import json
+import os
 import sys
 
 from app import application as app
@@ -298,6 +301,70 @@ def seed_hex_maps(warden_id, ann_id, bob_id, party_id):
     return marsh, frost, road
 
 
+def seed_play(warden_id, ann_id, party_id):
+    """The Lamplighters mid-session: a full page to judge a layout by. Hireling, monsters and journal through the
+    app's routes (after seed_hex_maps, which turns CSRF off); the rest straight into the database."""
+    from app.models import Job, PartyRoll
+
+    with app.app_context():
+        party = db.session.get(Party, party_id)
+        dan, eve = user('dan'), user('eve')
+        ada, brann = (Character.query.filter_by(url_name=url).one() for url in ('ada-vell', 'brann-holt'))
+        ada.background, ada.custom_background, ada.hp, ada.hp_max, ada.gold = 'Aurifex', '', 3, 5, 34
+        brann.background, brann.custom_background, brann.hp, brann.hp_max = 'Hexenbane', '', 0, 6
+        brann.strength, brann.strength_max, brann.deprived, brann.gold = 7, 14, True, 12
+        character(dan, 'Wren Ashby', party, 'fairy/fairy1.png', background='Fungal Forager', custom_background='',
+                  hp=4, hp_max=4, strength=8, strength_max=8, dexterity=15, dexterity_max=15, gold=58)  # fmt: skip
+        character(eve, 'Tobias Fenn', party, 'humanoid/humanoid10.png', background='Greenwise', custom_background='',
+                  hp=2, hp_max=3, willpower=13, willpower_max=14, gold=7)  # fmt: skip
+        gear = [('Rope (25ft)', []), ('Lantern', []), ('Lamp Oil', ['uses']), ('Rations', ['uses']), ('Silver Chalice', ['petty'])]
+        party.items = json.dumps(
+            [
+                {'id': i + 1, 'name': name, 'tags': tags, 'location': 0, 'description': '', 'uses': 3}
+                for i, (name, tags) in enumerate(gear)
+            ]
+        )
+        party.calendar_day, party.calendar_watch, party.calendar_nights = 11, 1, 7
+        module = next(m for m in party.campaign.modules if m.title == 'Homebrew')
+        for title, pay, status in (
+            ('Clear the old mill', '60 gp', 'taken'),
+            ('Find the missing ferryman', '40 gp and a favor', 'posted'),
+            ('Marsh lights', '25 gp', 'posted'),
+        ):
+            db.session.add(
+                Job(campaign_id=party.campaign_id, module_id=module.id, title=title, pay=pay, status=status,
+                    details='Ask at the inn.', party_id=party.id if status == 'taken' else None)
+            )  # fmt: skip
+        db.session.commit()
+
+    def post(user_id, url, **data):
+        c = app.test_client()
+        with c.session_transaction() as session:
+            session['_user_id'], session['_fresh'] = str(user_id), True
+        response = c.post(url, data=data)
+        assert response.status_code in (200, 302), (url, response.status_code, response.get_data(as_text=True)[:300])
+
+    post(warden_id, f'/parties/{party_id}/hirelings/add', template='Custom', name='Old Marta')
+    post(
+        warden_id,
+        f'/parties/{party_id}/monsters',
+        monster_markdown='# Mill Rat\n\n2 HP, 6 STR, 14 DEX, 4 WIL, bite (d4)\n\n- Flees from bright light.',
+    )
+    post(ann_id, f'/party/{party_id}/journal', title='The ford at dusk', day='10',
+         text='Herons watched us cross. Brann lost his footing and half his temper.', **{'as': 'c1'})  # fmt: skip
+    with app.app_context():
+        for name, result in (
+            ('Ada Vell', 'DEX save: 9 vs 12, success'),
+            ('Wren Ashby', 'd6: 4'),
+            ('warden', 'Wilderness Events: Sign, wet footprints lead off the path'),
+            ('Brann Holt', 'STR save: 16 vs 7, failure'),
+            ('warden', 'Die of Fate (d6): 2'),
+            ('warden', 'Travel: the party reaches the Old Mill. Now afternoon watch.'),
+        ):
+            db.session.add(PartyRoll(party_id=party_id, character_name=name, result=result))
+        db.session.commit()
+
+
 with app.app_context():
     if User.query.first() is not None:
         print('Database already seeded (devsite.sh reset for a fresh one).')
@@ -323,6 +390,8 @@ with app.app_context():
 
 # Outside the app context: each request gets its own, so Flask-Login doesn't keep the first user for all.
 marsh, frost, road = seed_hex_maps(*ids)
+if os.environ.get('KW_SEED_PLAY'):
+    seed_play(ids[0], ids[1], ids[3])
 with app.app_context():
     print('Seeded. Log in as warden / ann / bob / cara (empty) @example.com, password "password".')
     for c in Campaign.query.all():

@@ -1,0 +1,54 @@
+{# PROTOTYPE B: Table screen. No tabs: what is needed during play is on one screen; the rest folds away below. #}
+{% extends "base.html" %}
+{% from 'partial/star_button.html' import star_button with context %}
+{% block content %}
+{% include 'main/prototype/_boot.html' %}
+<section class="body-container">
+<div id="party-form" class="party-view-sheet pp pp-b{% if not is_owner %} pp-player{% endif %}">
+  <div class="pp-head">
+    <div class="pp-head-text">
+      {% if party.campaign and is_owner %}<nav class="party-campaign-crumb" aria-label="{{ _('Campaign') }}"><a href="{{ url_for('campaigns.lobby', campaign_id=party.campaign_id) }}">← {{ party.campaign.name }}</a></nav>{% endif %}
+      <h1 class="title">{{ party.name|markdown_inline }} {% if starred is not none %}{{ star_button('party', party.id, starred=starred) }}{% endif %}</h1>
+    </div>
+    <nav class="pp-links" aria-label="{{ _('World') }}">
+      {% if can_view_rolls %}
+      <a href="{{ url_for('campaigns.party_maps', party_id=party.id) }}"><i class="fa-solid fa-map" aria-hidden="true"></i> {{ _('Map') }}</a>
+      <a href="{{ url_for('campaigns.party_wiki', party_id=party.id) }}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ _('Wiki') }}</a>
+      <a href="{{ url_for('party.shared_map', party_id=party.id) }}"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i> {{ _('Whiteboard') }}</a>
+      {% endif %}
+      {% if is_owner %}{% include 'main/prototype/_menu.html' %}{% endif %}
+    </nav>
+  </div>
+  {% include 'main/prototype/_dialogs.html' %}
+
+  <div class="pp-table">
+    <div class="pp-main">
+      <section class="pp-card">
+        <div class="pp-section-head"><h2 class="kw-label">{{ _('Characters') }}</h2>{% include 'main/prototype/_collect.html' %}</div>
+        {% include 'main/prototype/_members.html' %}
+      </section>
+      {% if is_owner %}<section class="pp-card party-monster-panel" id="monsters"><h2 class="kw-label">{{ _('Monsters') }}</h2>
+        <div id="party-monsters">{% with lazy_choices=true %}{% include 'partial/companions/monster_catalog.html' %}{% endwith %}</div></section>{% endif %}
+    </div>
+    <div class="pp-rail">
+      <section class="pp-card pp-today">
+        {% include 'partial/partyview/calendar.html' %}
+        {% if is_owner %}<div id="procedures">{% include 'main/prototype/_actions.html' %}</div>{% endif %}
+      </section>
+      {% if can_view_rolls %}<section class="pp-card pp-rolls" id="roll-history">
+        <div class="pp-section-head"><h2 class="kw-label">{{ _('Rolls') }}</h2>
+          {% if is_owner %}<button type="button" class="kw-button is-compact is-primary" id="warden-dice-button" aria-haspopup="dialog" aria-controls="dice-modal"><i class="fa-solid fa-dice" aria-hidden="true"></i> {{ _('Roll') }}</button>{% endif %}</div>
+        {% include "partial/partyview/roll_history.html" %}</section>{% endif %}
+    </div>
+    <div class="pp-folds">
+      {% set stash = inventory.selected_container %}
+      <details class="pp-card pp-fold"><summary><i class="fa-solid fa-box-open" aria-hidden="true"></i> {{ _('Shared gear') }} <small>{{ stash['items']|rejectattr('is_empty')|list|length }}</small></summary>{% include 'main/prototype/_storage.html' %}</details>
+      <details class="pp-card pp-fold"><summary><i class="fa-solid fa-person-hiking" aria-hidden="true"></i> {{ _('Hirelings') }} <small>{{ party.hirelings|length }}</small></summary>{% include "partial/companions/hirelings.html" %}</details>
+      {% if jobs is not none %}<details class="pp-card pp-fold party-jobs" id="jobs"><summary><i class="fa-solid fa-scroll" aria-hidden="true"></i> {{ _('Jobs') }} <small>{{ jobs.posted|length }}</small></summary>{% include "partial/partyview/jobs.html" %}</details>{% endif %}
+      {% if can_view_rolls %}<details class="pp-card pp-fold" id="journal"><summary><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> {{ _('Journal') }}</summary>{% include "partial/partyview/journal.html" %}</details>{% endif %}
+    </div>
+  </div>
+</div>
+</section>
+{% include 'main/prototype/_switcher.html' %}
+{% endblock %}
