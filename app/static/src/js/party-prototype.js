@@ -50,6 +50,18 @@ document.querySelectorAll('[name="pp-place"]').forEach((radio) => {
   radio.addEventListener('change', () => localStorage.setItem(key, radio.value));
 });
 
+// The phone's Journal button repeats the count of new entries (party_journal.js writes it on the tab).
+const fresh = document.querySelector('.journal-new');
+const copy = document.querySelector('.pp-bottom-new');
+if (fresh && copy) {
+  const repeat = () => {
+    copy.textContent = fresh.textContent;
+    copy.hidden = fresh.hidden;
+  };
+  repeat();
+  new MutationObserver(repeat).observe(fresh, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+}
+
 // Manage party closes on a choice, Escape or a click elsewhere.
 const manage = document.querySelector('.pp-manage');
 document.addEventListener('click', (event) => {

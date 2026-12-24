@@ -1,6 +1,14 @@
 {# PROTOTYPE. Today's live members list; the stylesheet lays it out as cards. #}
 <div id="party-members" class="party-compact" data-party-id="{{ party.id }}" data-members-url="{{ url_for('party.members', party_id=party.id) }}"
      data-save-error="{{_('Unable to save this stat. Please try again.')}}" data-load-error="{{_('Unable to refresh party members.')}}" data-saved="{{_('Saved')}}">
+  <div class="pp-section-head"><h2>{{ _('Characters') }}</h2>
+    {% if is_owner %}<div class="pp-head-actions">
+      <button type="button" class="pp-quiet" data-connected-only aria-pressed="false" title="{{_('Show only characters whose players have Kettlewright open')}}"><span class="party-presence is-online" aria-hidden="true"></span> {{_('Connected only')}}</button>
+      {% include 'main/prototype/_collect.html' %}
+    </div>{% endif %}
+  </div>
+  {% if is_owner %}<p class="party-presence-summary" hidden
+     data-template="{{_('%(connected)s connected · %(hidden)s not connected (hidden)', connected='%(connected)s', hidden='%(hidden)s')}}"></p>{% endif %}
   <p class="party-members-status quick-stats-status" role="status" aria-live="polite"></p>
   <div id="party-members-content">{% include "partial/partyview/members.html" %}</div>
 </div>
