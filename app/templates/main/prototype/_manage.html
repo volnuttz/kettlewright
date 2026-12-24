@@ -1,3 +1,0 @@
-{# PROTOTYPE. What the Warden sets up now and then, not every session: under Manage party. #}
-{% if backgrounds %}<button type="button" class="pp-item" onclick="document.getElementById('backgrounds-dialog').showModal()"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> <span>{{ _('Backgrounds') }}</span></button>{% endif %}
-<button type="button" class="pp-item" hx-get="/party/edit/{{ownername}}/{{party_url}}" hx-target="body"><i class="fa-solid fa-pencil" aria-hidden="true"></i> <span>{{ _('Edit party') }}</span></button>

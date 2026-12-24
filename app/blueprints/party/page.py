@@ -8,7 +8,6 @@ import uuid
 
 from flask import (
     abort,
-    current_app,
     make_response,
     redirect,
     render_template,
@@ -204,13 +203,9 @@ def party_view(ownername: str, party_url: str) -> ResponseReturnValue:
     can_view_rolls = current_user.id in party_recipient_ids(party)
     # Party notes and revealed articles are read in the party wiki (#440); the page only links to it.
     campaign_enabled = can_view_rolls
-    # PROTOTYPE (templates/main/prototype): ?variant=c shows a redesign of this page, in debug mode only. An action's
-    # redirect drops the query, so coming from that page counts too.
-    asked = request.args.get('variant') or ('c' if 'variant=c' in (request.referrer or '') else None)
-    template = 'main/prototype/party_c.html' if current_app.debug and asked == 'c' else 'main/party_view.html'
     response = make_response(
         render_template(
-            template,
+            'main/party_view.html',
             party_url=party_url,
             characters=characters,
             join_code=join_code,
