@@ -24052,3 +24052,64 @@ msgstr "Wählen"
 #, python-format
 msgid "Weather: %(weather)s. %(effect)s"
 msgstr "Wetter: %(weather)s. %(effect)s"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide articles"
+msgstr "Artikel ausblenden"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Search articles"
+msgstr "Artikel suchen"
+
+#. Whiteboard, for the Warden: the articles panel: its search box
+msgid "Search titles and text"
+msgstr "Titel und Text durchsuchen"
+
+#. Whiteboard, for the Warden: the articles panel: shows only articles not revealed
+msgid "Only what the party hasn’t seen"
+msgstr "Nur was die Gruppe noch nicht gesehen hat"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party’s campaign has no articles yet."
+msgstr "Die Kampagne dieser Gruppe hat noch keine Artikel."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party is in no campaign, so it has no articles."
+msgstr "Diese Gruppe gehört zu keiner Kampagne und hat daher keine Artikel."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Unable to load the articles. Try again."
+msgstr "Die Artikel konnten nicht geladen werden. Versuche es erneut."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article is no longer in the campaign."
+msgstr "Dieser Artikel ist nicht mehr in der Kampagne."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Revealed to the party"
+msgstr "Der Gruppe aufgedeckt"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Not revealed to the party"
+msgstr "Der Gruppe nicht aufgedeckt"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Reveal to the party"
+msgstr "Der Gruppe aufdecken"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide from the party"
+msgstr "Vor der Gruppe verbergen"
+
+#. Whiteboard, for the Warden: the articles panel
+#, python-format
+msgid "Reveal “%(title)s” to the party?"
+msgstr "„%(title)s“ der Gruppe aufdecken?"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article has no text."
+msgstr "Dieser Artikel hat keinen Text."
