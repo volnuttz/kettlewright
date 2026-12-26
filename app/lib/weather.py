@@ -91,13 +91,14 @@ def set_kind(
     # Rolled for a season other than the day's (a journey to the far north): the calendar's sky wouldn't fit it.
     own = known == calendar_season(party)
     skies = _skies(party, kind) if own else []
-    party.weather = {
+    weather = {
         'day': party.calendar_day or 0,
         'season': known,
         'kind': kind,
         'sky': skies[rng.randint(1, len(skies)) - 1] if skies else None,
     }
-    return party.weather
+    party.weather = weather
+    return weather
 
 
 def roll(party: Party, season_name: str | None = None, rng: ModuleType | Random = random) -> dict[str, Any] | None:

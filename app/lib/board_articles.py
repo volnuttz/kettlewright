@@ -113,7 +113,9 @@ def article(party: Party, entry: ContentEntry) -> dict[str, Any]:
     tabs), the articles in it, and where to read, edit or see it in full."""
     from app.lib.campaign_wiki import page_context
 
-    context = page_context(party.campaign, entry)  # type: ignore[arg-type]  # The route checked the campaign.
+    if party.campaign is None:  # The route has checked it already.
+        raise ValueError('This party is in no campaign.')
+    context = page_context(party.campaign, entry)
     shown = revealed_ids(party)
     return row(
         entry,
@@ -122,6 +124,6 @@ def article(party: Party, entry: ContentEntry) -> dict[str, Any]:
         inside=[row(child, shown) for child in context['children']],
         url=url_for('campaigns.wiki', campaign_id=entry.campaign_id, entry_id=entry.id),
         edit_url=url_for('campaigns.map_edit', map_id=entry.pointcrawl.id)
-        if map_only(entry)
+        if entry.pointcrawl is not None and map_only(entry)
         else url_for('campaigns.edit_entry', entry_id=entry.id),
     )
