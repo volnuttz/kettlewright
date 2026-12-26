@@ -1,4 +1,4 @@
-"""The weather of a party's day: the Player's Guide's Weather table on the party page (app/lib/weather.py)."""
+"""The weather of a party's day: Weather in Vald on its calendar, the Player's Guide's without it (app/lib/weather.py)."""
 
 import json
 import random
@@ -38,80 +38,108 @@ def table(app_with_babel):
     return app
 
 
-def test_the_calendar_names_the_tables_seasons_and_kinds():
-    assert {s['name']: s['weather'] for s in VALD['seasons']} == {
-        'Dead': 'Winter',
-        'Dry': 'Spring',
-        'Wet': 'Summer',
-        'Harvest': 'Fall',
-    }
-    assert set(VALD['weather_kinds']) == {sky for skies in VALD['weather'].values() for sky in skies}
-    assert set(VALD['weather_kinds'].values()) <= set(TABLE['Difficulty'])
-    assert set(weather.ICONS) == set(TABLE['Difficulty'])
+def test_every_weather_has_an_icon():
+    assert set(weather.ICONS) == {sky for row in VALD['weather'].values() for sky in row} | set(TABLE['Difficulty'])
 
 
-def test_a_new_day_rolls_its_seasons_weather(table):
+def test_on_the_vald_calendar_a_new_day_rolls_weather_in_vald(table):
     with table.test_request_context():
         party = db.session.get(Party, 1)
         assert weather.today(party) is None and calendar.view(party)['weather'] is None
-        for seed in range(30):
+        seen = set()
+        for seed in range(60):
             line = calendar.advance(party, rng=random.Random(seed))
             season = calendar.date(party.calendar_day, VALD)['season']
             today = weather.today(party)
-            assert today['kind'] in TABLE['Types'][weather.calendar_season(party)]
-            # The calendar's words only when they mean the same weather, so the two never disagree.
-            if today['sky']:
-                assert today['sky'] in VALD['weather'][season] and VALD['weather_kinds'][today['sky']] == today['kind']
-            assert line.endswith(weather.view(party)['text'])
-            assert weather.view(party)['effect'] == TABLE['Difficulty'][today['kind']]['Effect']
+            assert today['season'] == season and today['kind'] in VALD['weather'][season]
+            assert line.endswith(today['kind'])
+            assert weather.view(party)['effect'] == ''  # The Vald table gives none.
+            seen.add(season)
+        assert len(seen) > 1
+
+
+def test_each_face_of_the_die_is_a_row_of_the_vald_table(table):
+    class Die:
+        def __init__(self, face):
+            self.face = face
+
+        def randint(self, low, high):
+            assert (low, high) == (1, 6)
+            return self.face
+
+    with table.test_request_context():
+        party = db.session.get(Party, 1)
+        for season, row in VALD['weather'].items():
+            assert [weather.roll(party, season, Die(face))['kind'] for face in range(1, 7)] == row
 
 
 def test_weather_belongs_to_its_day(table):
     with table.test_request_context():
         party = db.session.get(Party, 1)
-        weather.set_kind(party, 'Extreme')
-        assert weather.view(party)['kind'] == 'Extreme'
+        weather.set_kind(party, 'Thunderstorms')
+        assert weather.view(party)['text'] == 'Thunderstorms'
         party.calendar_day += 5
         assert weather.view(party) is None
 
 
-def test_a_day_count_follows_the_season_the_warden_rolled_for(table):
+def test_without_the_vald_calendar_the_players_guides_table_is_rolled(table):
     with table.test_request_context():
         party = db.session.get(Party, 1)
+        weather.set_kind(party, 'Light rain')
         party.calendar_style = 'days'
+        assert weather.today(party) is None  # The other table's.
         assert calendar.advance(party) == 'Day 2' and weather.today(party) is None
         assert weather.roll(party) is None  # No season is known yet.
         weather.roll(party, 'Winter')
-        assert calendar.advance(party).startswith('Day 3 · ')
-        assert weather.today(party)['season'] == 'Winter' and weather.today(party)['sky'] is None
+        assert calendar.advance(party).startswith('Day 3 · ')  # And from then on, the season rolled for.
+        today = weather.today(party)
+        assert today['season'] == 'Winter' and today['kind'] in TABLE['Types']['Winter']
+        assert weather.view(party)['effect'] == TABLE['Difficulty'][today['kind']]['Effect']
+        with pytest.raises(ValueError):
+            weather.roll(party, 'Harvest')
 
 
 def test_the_warden_rolls_or_chooses_it_and_everyone_sees_it(table):
     warden, stranger = login(table.test_client(), 1), login(table.test_client(), 2)
     party_page = '/users/warden/parties/twin-lakes/'
     page = warden.get(party_page).get_data(as_text=True)
-    assert 'not rolled yet' in page[page.index('id="party-weather"') :]
+    panel = page[page.index('id="party-weather"') : page.index('class="wilderness-tiles"')]
+    assert 'not rolled yet' in panel and '<option value="Harvest" selected>' in panel and 'Winter' not in panel
+    assert panel.index('Mild and sunny') < panel.index('Cold and clear')  # The day's season first.
     assert stranger.post('/party/1/weather', data={'action': 'roll'}).status_code == 403
-    assert warden.post('/party/1/weather', data={'action': 'roll', 'season': 'Monsoon'}).status_code == 400
-    assert warden.post('/party/1/weather', data={'action': 'set', 'kind': 'Frogs'}).status_code == 400
+    for wrong in ({'action': 'roll', 'season': 'Winter'}, {'action': 'set', 'kind': 'Catastrophic'}):
+        assert warden.post('/party/1/weather', data=wrong).status_code == 400
     assert warden.post('/party/1/weather', data={'action': 'roll'}).status_code == 302
-    assert warden.post('/party/1/weather', data={'action': 'set', 'kind': 'Catastrophic'}).status_code == 302
+    assert warden.post('/party/1/weather', data={'action': 'set', 'kind': 'Heavy rain'}).status_code == 302
     with table.app_context():
-        assert [r.result for r in PartyRoll.query.order_by(PartyRoll.id)][-1] == (
-            'Weather: Catastrophic. Most parties cannot travel under these conditions.'
-        )
+        assert [r.result for r in PartyRoll.query.order_by(PartyRoll.id)][-1] == 'Weather: Heavy rain.'
     page = warden.get(party_page).get_data(as_text=True)
     side = page[page.index('id="party-calendar"') : page.index('id="party-nav"')]
-    assert 'party-weather' in side and 'Catastrophic' in side
+    assert 'party-weather' in side and 'Heavy rain' in side
     assert 'travel-weather' in page  # Said again where the party travels.
     assert 'calendar-weather' in warden.get('/party/1/calendar').get_data(as_text=True)
 
 
+def test_the_guides_weather_says_what_it_does_to_a_journey(table):
+    warden = login(table.test_client(), 1)
+    with table.app_context():
+        db.session.get(Party, 1).calendar_style = 'days'
+        db.session.commit()
+    assert warden.post('/party/1/weather', data={'action': 'set', 'kind': 'Catastrophic'}).status_code == 302
+    effect = 'Most parties cannot travel under these conditions.'
+    with table.app_context():
+        assert PartyRoll.query.one().result == f'Weather: Catastrophic. {effect}'
+    page = warden.get('/users/warden/parties/twin-lakes/').get_data(as_text=True)
+    assert effect in page[page.index('travel-weather') :]
+
+
 def test_a_system_without_a_weather_table_has_none(table, monkeypatch):
-    monkeypatch.setattr(weather, 'table', lambda translated=False: None)
+    monkeypatch.setattr(weather, '_guide_table', lambda translated=False: None)
+    with table.app_context():
+        db.session.get(Party, 1).calendar_style = 'days'
+        db.session.commit()
     warden = login(table.test_client(), 1)
     assert 'id="party-weather"' not in warden.get('/users/warden/parties/twin-lakes/').get_data(as_text=True)
     assert warden.post('/party/1/weather', data={'action': 'roll'}).status_code == 404
     with table.test_request_context():
-        line = calendar.advance(db.session.get(Party, 1))
-        assert line.split(' · ')[-1] in VALD['weather']['Harvest']  # The calendar's own words, as before.
+        assert calendar.advance(db.session.get(Party, 1)) == 'Day 2'

@@ -94,7 +94,7 @@ def party_weather(party_id: int) -> ResponseReturnValue:
         abort(403)
     if not FlaskForm().validate_on_submit():
         abort(400)
-    if weather.table() is None:
+    if not weather.seasons(target):
         abort(404)
     try:
         if request.form.get('action') == 'set':

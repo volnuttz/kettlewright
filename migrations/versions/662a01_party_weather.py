@@ -1,4 +1,4 @@
-"""The weather of a party's day, on the party page: {'day', 'season', 'kind', 'sky'} (app/lib/weather.py), a new column.
+"""The weather of a party's day, on the party page: {'day', 'season', 'kind'} (app/lib/weather.py), a new column.
 Existing parties have none until their next day, or until the Warden rolls it."""
 from alembic import op
 import sqlalchemy as sa

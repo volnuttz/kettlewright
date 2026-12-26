@@ -42,8 +42,9 @@ to the party's roll history.
 - **Wilderness**: the day has three watches: morning, afternoon and night. Each character takes one
   action per watch: **Travel**, **Explore**, **Gather supplies** or **Make Camp**. Then roll for
   wilderness events and click **Next watch**.
-  The day's **Weather** is under the watch, with what it does to a journey. A new day rolls it. **Change weather**
-  rolls it again, for another season if you like, or lets you choose it.
+  The day's **Weather** is under the watch, and a new day rolls it. **Change weather** rolls it again, for another
+  season if you like, or lets you choose it. With the Vald calendar it comes from the Weather in Vald table. Without
+  it, from the Player's Guide's, which also says what the weather does to a journey.
 - **Dungeon**: each turn, a character moves and takes one action, like **Search**.
 
 #### Travel

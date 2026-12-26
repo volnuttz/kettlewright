@@ -249,11 +249,7 @@ def advance(party: Party, camped: bool = False, rng: ModuleType | Random = rando
         return None
     data = loaded()
     when = date(party.calendar_day, data)
-    if shown:
-        return day_line(when, shown['text'])
-    # A game system with a calendar but no Weather table: only the calendar's words for it.
-    skies = (data.get('weather') or {}).get(when['season']) or []
-    return day_line(when, name(skies[rng.randint(1, len(skies)) - 1]) if skies else None)
+    return day_line(when, shown['text'] if shown else None)
 
 
 # The three watches of a day (#604), in the Wilderness procedures: each character takes one action per watch.

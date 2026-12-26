@@ -41,26 +41,22 @@
     {
       "name": "Dead",
       "month": 1,
-      "day": 4,
-      "weather": "Winter"
+      "day": 4
     },
     {
       "name": "Dry",
       "month": 4,
-      "day": 4,
-      "weather": "Spring"
+      "day": 4
     },
     {
       "name": "Wet",
       "month": 7,
-      "day": 4,
-      "weather": "Summer"
+      "day": 4
     },
     {
       "name": "Harvest",
       "month": 10,
-      "day": 1,
-      "weather": "Fall"
+      "day": 1
     }
   ],
   "holidays": [
@@ -290,27 +286,5 @@
       "Light rain",
       "Heavy rain"
     ]
-  },
-  "weather_kinds": {
-    "Cold and clear": "Fair",
-    "Overcast skies": "Fair",
-    "Frosty mornings": "Unpleasant",
-    "Light snow": "Unpleasant",
-    "Snow showers": "Inclement",
-    "Freezing rain": "Extreme",
-    "Hot and sunny": "Nice",
-    "Warm and sunny": "Nice",
-    "Warm and breezy": "Fair",
-    "Hot and humid": "Unpleasant",
-    "Occasional heatwave": "Unpleasant",
-    "Dry and windy": "Unpleasant",
-    "Overcast": "Fair",
-    "Breezy": "Fair",
-    "Light rain": "Unpleasant",
-    "Occasional showers": "Unpleasant",
-    "Heavy rain": "Inclement",
-    "Thunderstorms": "Inclement",
-    "Mild and sunny": "Nice",
-    "Cool and clear": "Fair"
   }
 }

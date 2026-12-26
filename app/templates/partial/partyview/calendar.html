@@ -13,7 +13,7 @@
       <span class="party-cal-part party-moon-item"{% if cal.moon.full %} title="{{ _('Full moon tonight. Something stirs in the woods.') }}"{% endif %}>
         <i class="fa-solid {{ cal.moon.icon }} party-moon{% if cal.moon.full %} is-full{% endif %} phase-{{ cal.moon.phase }}" aria-hidden="true"></i>
         {{ cal.moon.label }}</span>
-      {% if cal.weather %}<span class="party-cal-part party-weather" title="{{ cal.weather.effect }}"><i class="fa-solid {{ cal.weather.icon }}" aria-hidden="true"></i> {{ cal.weather.text }}</span>{% endif %}
+      {% if cal.weather %}<span class="party-cal-part party-weather"{% if cal.weather.effect %} title="{{ cal.weather.effect }}"{% endif %}><i class="fa-solid {{ cal.weather.icon }}" aria-hidden="true"></i> {{ cal.weather.text }}</span>{% endif %}
     {% if can_view_rolls %}</a>{% else %}</span>{% endif %}
     {% if cal.anniversary %}
     <span class="party-cal-item party-anniversary" title="{{ ngettext('%(name)s set out %(num)d year ago today.', '%(name)s set out %(num)d years ago today.', cal.anniversary, name=party.name) }}">
