@@ -54593,3 +54593,24 @@ msgstr "¿Dónde está el grupo?"
 #. Party page on phones: opens the list of its sections
 msgid "More"
 msgstr "Más"
+
+#. Party page, Actions: the day's weather
+msgid "not rolled yet"
+msgstr "sin tirar todavía"
+
+#. Party page, Actions: the day's weather
+msgid "Change weather"
+msgstr "Cambiar clima"
+
+#. Party page, Actions: the day's weather
+msgid "Roll weather"
+msgstr "Tirar clima"
+
+#. Party page, Actions: the day's weather: choose it instead of rolling
+msgid "Choose"
+msgstr "Elegir"
+
+#. Roll history: the weather the Warden rolled or chose, and what it does
+#, python-format
+msgid "Weather: %(weather)s. %(effect)s"
+msgstr "Clima: %(weather)s. %(effect)s"

@@ -37235,3 +37235,24 @@ msgstr "Ещё"
 #. Party page on phones: the roll history
 msgid "Rolls"
 msgstr "Броски"
+
+#. Party page, Actions: the day's weather
+msgid "not rolled yet"
+msgstr "ещё не брошена"
+
+#. Party page, Actions: the day's weather
+msgid "Change weather"
+msgstr "Изменить погоду"
+
+#. Party page, Actions: the day's weather
+msgid "Roll weather"
+msgstr "Бросить на погоду"
+
+#. Party page, Actions: the day's weather: choose it instead of rolling
+msgid "Choose"
+msgstr "Выбрать"
+
+#. Roll history: the weather the Warden rolled or chose, and what it does
+#, python-format
+msgid "Weather: %(weather)s. %(effect)s"
+msgstr "Погода: %(weather)s. %(effect)s"
