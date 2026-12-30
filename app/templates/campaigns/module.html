@@ -1,4 +1,5 @@
 {% extends 'campaigns/layout.html' %}
+{% block title %}{{ module.title }}{% endblock %}
 {% from 'campaigns/forms.html' import token, page_header, modal, modal_footer with context %}
 {% from 'campaigns/material_tree.html' import material_children, tree_toolbar with context %}
 {% from 'campaigns/item_send_dialog.html' import send_item_dialog with context %}
@@ -123,7 +124,8 @@
       <a class="kw-action" href="{{ url_for('campaigns.job_editor', campaign_id=campaign.id, id=job.id, next='module') }}"><i class="fa-solid fa-pen" aria-hidden="true"></i> {{ _('Edit') }}</a>
     </span>
   </div>
-  {% if job.giver or job.destination %}<p class="module-item-description">{% if job.giver %}{{ _('Quest-giver') }}: {{ job.giver.title|markdown_inline }}{% endif %}{% if job.giver and job.destination %} · {% endif %}{% if job.destination %}{{ _('Destination') }}: {{ job.destination.title|markdown_inline }}{% endif %}</p>{% endif %}
+  {% set giver = job.giver.title if job.giver else job.giver_name %}{% set destination = job.destination.title if job.destination else job.destination_name %}
+  {% if giver or destination %}<p class="module-item-description">{% if giver %}{{ _('Quest-giver') }}: {{ giver|markdown_inline }}{% endif %}{% if giver and destination %} · {% endif %}{% if destination %}{{ _('Destination') }}: {{ destination|markdown_inline }}{% endif %}</p>{% endif %}
 </li>
 {% endfor %}
 </ul>

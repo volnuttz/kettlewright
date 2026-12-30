@@ -16,7 +16,7 @@ Drawings autosave after approximately 180 ms, with one drawing request at a time
 
 Every scene read (including the 204 revision check) returns a fresh CSRF token in `X-CSRF-Token`, and the page uses it for saves, fog, rolls and the laser. The token embedded in the page expires after an hour, and boards stay open for whole sessions (#399, #400). A save or fog change refused with `{"reason": "csrf"}` renews the token with a read and is sent again. Other refusals carry `{"reason": "invalid", "message": …}`, and the status line shows that message, such as too many shapes, more than 12 MB, or an unsupported image (#386).
 
-Concurrent drawing saves use optimistic versions and reapply local changes to the latest acknowledged scene. Different-object changes are combined; the last saved local change wins for the same object. Remote drawings clear local undo history. Camera, selection and theme remain local. Whiteboard reads and updates the site's `localStorage.darkMode` preference, including cross-tab changes.
+Concurrent drawing saves use optimistic versions and reapply local changes to the latest acknowledged scene. Different-object changes are combined; the last saved local change wins for the same object. Remote drawings clear local undo history. Camera, selection and theme remain local. Whiteboard reads and updates the site's `localStorage.darkMode` preference, including cross-tab changes, and follows the device while there is none.
 
 The five bundled libraries preload without adding items to the canvas: Architecture, Maps, Creatures (99 grouped Maffen tokens), Planning and Clocks. Attribution and MIT licensing remain in `app/static/vendor/excalidraw-libraries/`. Scenes support 2000 elements and 12 MB of validated PNG, JPEG, WebP or GIF data. A new image larger than about 450 KB of PNG or JPEG, and every SVG, is redrawn as WebP (up to 1440 px) before it is saved; the save waits until it is done. A copy that is not smaller is not used, and images already on the board are left alone (#386). Frames and background colors are saved; external embeds and links are disabled.
 
@@ -35,6 +35,10 @@ Current stats appear below each placed party token with known stats: characters,
 The Warden can toggle monster stats with the eye beside them. Revealing requires a confirmation dialog; cancellation makes no request. Visibility belongs to the creature, so all copies of its token update together. This toggle preserves existing public notes. The single lock icon toggles background locking without locking party tokens.
 
 **Party**, after the back-to-party arrow, opens the main party page beside the map for both roles, with the normal server-enforced permissions. Its highlight is active only while the panel is open. Theme, Fit map and Load map follow as a group of icons with tooltips. **Roll Dice** uses the shared player/Warden modal; Warden special rolls and the default-private public-roll opt-in are preserved. **Public roll** starts off each time the board opens; once switched on it stays on whichever token is selected, and the roller and dice-modal switches are one setting. A private roll still refreshes the Warden's own roll history (#399). History remains on the party page.
+
+## Articles as notes
+
+The Warden drags an article from the **Articles** panel (the list, its tab, its heading, or a link to it) onto the board, or uses **Add to the board** in it, for touch and the keyboard (#664). It becomes a note: an ordinary rectangle with the article's title and the first 700 characters of its text, without formatting. It is a copy, with no link back to the article. The drawing goes whole to every player's browser, so a note can't be hidden from them; the board asks before it adds an article the party hasn't been shown.
 
 ## Load map
 

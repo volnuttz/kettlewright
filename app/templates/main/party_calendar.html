@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block title %}{{ _('Calendar') }} · {{ party.name|markdown_inline|striptags }}{% endblock %}
 {# The party's calendar (#581): a month (or a year) at a time, for the Warden and the players. Each day says what
    happened on it (the journal's entries about it, the roll history since days were counted) and holds the notes
    anyone in the party leaves on it, past or to come. The Warden can make a day today. #}
@@ -12,8 +13,20 @@
   <header class="calendar-head">
     <h1 class="title">{{ _('Calendar') }}</h1>
     <p class="calendar-today"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
-      {{ _('Today:') }} <a href="{{ cal_url({'day': cal.today}) }}#calendar-day">{{ party_calendar(party).text }}</a>
+      {% set now = party_calendar(party) %}
+      {{ _('Today:') }} <a href="{{ cal_url({'day': cal.today}) }}#calendar-day">{{ now.text }}</a>
+      {% if now.season %}<span class="party-season">· {{ _('%(season)s season', season=now.season) }}</span>{% endif %}
       {% if cal.calendar_name %}<span class="calendar-system">· {{ cal.calendar_name }}</span>{% endif %}</p>
+    {% if now.weather %}<p class="calendar-today calendar-weather"><i class="fa-solid {{ now.weather.icon }}" aria-hidden="true"></i>
+      {{ _('Weather') }}: <strong>{{ now.weather.text }}</strong>{% if now.weather.effect %} · {{ now.weather.effect }}{% endif %}</p>{% endif %}
+    {% if now.nights %}
+    {% set shown = [now.nights, 20]|min %}
+    <span class="party-tally">
+      <i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i>
+      {{ ngettext('%(num)d night camped', '%(num)d nights camped', now.nights) }}
+      <span class="party-tally-marks" aria-hidden="true">{% for _five in range(shown // 5) %}<span class="tally-five"></span>{% endfor %}{% if shown % 5 %}<span class="tally-some tally-{{ shown % 5 }}"></span>{% endif %}</span>
+    </span>
+    {% endif %}
     {# Which calendar the party keeps (Vald, a day count or none) is set in the party's edit form. #}
     {% if is_owner %}<a class="calendar-settings" href="{{ url_for('party.party_edit', ownername=party.owner_username, party_url=party.party_url) }}#party-calendar-style"><i class="fa-solid fa-gear" aria-hidden="true"></i> {{ _('Calendar settings') }}</a>{% endif %}
   </header>

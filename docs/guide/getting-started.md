@@ -8,7 +8,11 @@
 2. Pick a username, email and password. Some sites also ask for a **Signup Code**; ask whoever runs the site.
 3. Confirm your email with the link we send you. You can log in after that.
 
+**Keep me logged in for 30 days**, on the login page, saves you logging in every day. Leave it off on a computer
+you share.
+
 No email? Use **Resend Confirmation** on the login page. Forgot your password? Use **Reset Password**.
+After ten wrong passwords in a row, login makes you wait ten minutes.
 
 ## Find your way around
 
@@ -33,7 +37,7 @@ More in [Characters](characters.md) and [Parties](parties.md).
 ## If you're a Warden
 
 1. Go to **Campaigns** › **New campaign**. It comes with a party.
-2. Open the party and give your players its **Join Code**.
+2. Open the party, click **Invite players** and send the code it copies to your players.
 3. Add an adventure from the **Marketplace**, upload one, or write your own.
 4. Reveal things to the party as they find them.
 

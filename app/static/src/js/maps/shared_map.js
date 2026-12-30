@@ -10,6 +10,7 @@ import { createDungeonLayer } from './whiteboard_dungeon_layer.js';
 import { FLOOR_COLORS } from './whiteboard_dungeon.js';
 import { setupMapImport } from './whiteboard_import.js';
 import { setupPartyTokens } from './party_tokens.js';
+import { setupBoardNotes } from './board_notes.js';
 import { createLaserSync } from './whiteboard_laser.js';
 import { stateFromUpdate } from './whiteboard_updates.js';
 import { setupBoardControls } from './board_controls.js';
@@ -74,8 +75,11 @@ let socketUpdates = [];
 let waitingForImages = false,
   refusedBecause = '',
   csrfRenewals = 0;
+// What was chosen in Appearance or, until then, what the device uses (as in board_theme.js).
+const themeFor = (chosen) =>
+  (chosen === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : chosen === 'true') ? 'dark' : 'light';
 try {
-  theme = localStorage.getItem('darkMode') === 'true' ? 'dark' : 'light';
+  theme = themeFor(localStorage.getItem('darkMode'));
 } catch (_) {
   /* storage blocked */
 }
@@ -158,14 +162,17 @@ const laser = createLaserSync({
 editor.addEventListener('pointerleave', () => laser.stop());
 window.addEventListener('blur', () => laser.stop());
 
-const tokens = setupPartyTokens({
+const inserting = {
   editor,
   config,
   getApi: () => api,
   getGeneration: () => generation,
   canInsert: () => config.editing && initialized && !stopped && !importing && !playerPreview,
   beforeInsert: stopBrushes,
-});
+};
+const tokens = setupPartyTokens(inserting);
+// The Warden's articles, dragged from their panel onto the board (#664).
+if (config.articlesUrl) setupBoardNotes(inserting);
 
 const boardControls = setupBoardControls({
   config,
@@ -762,7 +769,7 @@ window.addEventListener('online', () => {
   scheduleFog();
 });
 window.addEventListener('storage', (event) => {
-  if (event.key === 'darkMode') setTheme(event.newValue === 'true' ? 'dark' : 'light', false);
+  if (event.key === 'darkMode') setTheme(themeFor(event.newValue), false);
 });
 window.addEventListener('beforeunload', (event) => {
   if (pending || saving || waitingForImages || fogQueue.length || fogSaving || importing) {

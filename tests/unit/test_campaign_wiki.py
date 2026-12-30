@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
 
 from app.models import Campaign, ContentEntry, ContentLink, db
 from tests.unit.test_campaigns import create_entry, create_map, login, map_entry_id, reveal, setup  # noqa: F401
@@ -96,6 +97,22 @@ def test_article_page_links_breadcrumbs_and_backlinks(setup):
 
     relic_page = wiki(client, relic).get_data(as_text=True)
     assert 'Links to' in relic_page and f'href="/campaigns/1/wiki/{guild}/"' in relic_page
+
+
+def test_contents_are_above_the_text_too_and_a_long_list_starts_closed(setup):
+    """#665: on a narrow screen the aside goes below the article, so the list is also before its text."""
+    app, client = setup
+    guild, mira, *_ = build(app, client)
+    long = create_entry(
+        client, category='lore', title='Long', body='\n\n'.join(f'## Part {n}\n\nText.' for n in range(6))
+    )
+    page = wiki(client, guild).get_data(as_text=True).partition('<div class="wiki-content">')[2]
+    assert (
+        page.index('<details class="wiki-toc-top" open>') < page.index('Bellmakers.') < page.index('class="wiki-toc"')
+    )
+    assert page.count('<a href="#kw-h-members">Members</a>') == 2
+    assert '<details class="wiki-toc-top">' in wiki(client, long).get_data(as_text=True)
+    assert 'wiki-toc-top' not in wiki(client, mira).get_data(as_text=True)
 
 
 def test_empty_article_offers_to_edit(setup):
@@ -637,3 +654,25 @@ def test_heading_links_in_the_text_open_the_wiki_page_at_the_heading(setup):
     text = text[: text.index('</div>')]
     assert re.search(rf'<a [^>]*href="/campaigns/1/wiki/{guild}/#kw-h-history"', text)
     assert 'Nowhere' in text and 'href="/campaigns/1/wiki/"' not in text  # Unresolved stays plain text.
+
+
+def test_the_wiki_asks_the_database_no_more_for_more_articles(setup):
+    app, client = setup
+
+    def queries():
+        statements = []
+        with app.app_context():
+            engine = db.engine
+        count = lambda connection, cursor, statement, *rest: statements.append(statement)
+        event.listen(engine, 'before_cursor_execute', count)
+        try:
+            assert wiki(client).status_code == 200
+        finally:
+            event.remove(engine, 'before_cursor_execute', count)
+        return len(statements)
+
+    build(app, client)
+    few = queries()
+    for number in range(12):
+        create_entry(client, category='npc', title=f'Villager {number}')
+    assert queries() == few

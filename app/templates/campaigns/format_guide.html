@@ -1,4 +1,5 @@
 {% extends 'campaigns/layout.html' %}
+{% block title %}{{ _('Format guide') }}{% endblock %}
 {% from 'campaigns/forms.html' import page_header with context %}
 {% from 'campaigns/format_help.html' import module_files, background_help, item_help, monster_help, job_help with context %}
 {# How to write every part of a module in Markdown, in one place (docs/module-format.md). The lists are the editors'
@@ -37,6 +38,7 @@
 <h2 id="format-articles">{{ _('Articles') }}</h2>
 <p>{{ _('id is optional and only used inside the adventure: parent_id names a parent by its id (or parent by its exact title), links lists related articles by id, and a map lists its points and paths by id. Without front matter, the title comes from the first # heading (or the file name) and the type is Note.') }}</p>
 <p>{{ _('Link to another article with [[Title]], [[Title|text]] or [[Title#Heading]].') }}</p>
+<p>{{ _('An adventure\'s items and monsters link the same way, for the Warden: [[Mud Sieve]] opens the item, to send it to a party, and players read just its name. If an article has the same title, write [[item:Mud Sieve]] or [[monster:Blood Olm]].') }}</p>
 {{ example('article') }}
 </section>
 

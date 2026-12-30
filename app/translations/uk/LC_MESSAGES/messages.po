@@ -31,8 +31,8 @@ msgid "Password"
 msgstr "Пароль"
 
 #: app/forms.py:14
-msgid "Keep me logged in"
-msgstr "Запам’ятати мене"
+msgid "Keep me logged in for 30 days"
+msgstr "Запам’ятати мене на 30 днів"
 
 #: app/forms.py:15
 msgid "Login"
@@ -23067,6 +23067,10 @@ msgstr "Неправильний пароль."
 msgid "Code expired or too many attempts. Please start again."
 msgstr "Термін дії коду минув або спроби вичерпано. Почніть знову."
 
+#. Login, after ten wrong passwords for one account
+msgid "Too many tries. Wait ten minutes, or reset your password."
+msgstr "Забагато спроб. Зачекайте десять хвилин або скиньте пароль."
+
 #: app/blueprints/auth.py:402
 msgid "Email verification enabled."
 msgstr "Підтвердження електронною поштою ввімкнено."
@@ -24187,10 +24191,10 @@ msgstr "Попередній перегляд"
 #: app/templates/campaigns/forms.html:26
 msgid ""
 "Markdown supported. Use the toolbar or type formatting directly. Type [[ to "
-"link an article."
+"link an article, item or monster."
 msgstr ""
 "Підтримується Markdown. Використовуйте панель інструментів або вводьте "
-"розмітку вручну. Введіть [[ для посилання на матеріал."
+"розмітку вручну. Введіть [[ для посилання на матеріал, предмет або монстра."
 
 #: app/templates/campaigns/forms.html:27
 msgid ""
@@ -28256,3 +28260,154 @@ msgstr "Велика"
 #. Tools, a hex map result: save its picture
 msgid "Download image"
 msgstr "Завантажити зображення"
+
+#. Party page: the Warden's section with the wilderness and dungeon actions
+msgid "Actions"
+msgstr "Дії"
+
+#. Party page, for the Warden: copies the join code
+msgid "Invite players"
+msgstr "Запросити гравців"
+
+#. Party page, for the Warden: opens Backgrounds and Edit party
+msgid "Manage party"
+msgstr "Керування групою"
+
+#. Party page: the storage the whole party shares
+msgid "Shared gear"
+msgstr "Спільне спорядження"
+
+#. Party page, for the Warden: opens the Collect dialog
+msgid "Collect gold"
+msgstr "Зібрати золото"
+
+#. Party page, Actions: the choice between Wilderness and Dungeon
+msgid "Where is the party?"
+msgstr "Де група?"
+
+#. Party page on phones: opens the list of its sections
+msgid "More"
+msgstr "Ще"
+
+#. Party page on phones: the roll history
+msgid "Rolls"
+msgstr "Кидки"
+
+#. Party page, Actions: the day's weather
+msgid "not rolled yet"
+msgstr "ще не кинуто"
+
+#. Party page, Actions: the day's weather
+msgid "Change weather"
+msgstr "Змінити погоду"
+
+#. Party page, Actions: the day's weather
+msgid "Roll weather"
+msgstr "Кинути на погоду"
+
+#. Party page, Actions: the day's weather: choose it instead of rolling
+msgid "Choose"
+msgstr "Вибрати"
+
+#. Roll history: the weather the Warden rolled or chose, and what it does
+#, python-format
+msgid "Weather: %(weather)s. %(effect)s"
+msgstr "Погода: %(weather)s. %(effect)s"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide articles"
+msgstr "Приховати матеріали"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Search articles"
+msgstr "Пошук матеріалів"
+
+#. Whiteboard, for the Warden: the articles panel: its search box
+msgid "Search titles and text"
+msgstr "Шукати в назвах і тексті"
+
+#. Whiteboard, for the Warden: the articles panel: shows only articles not revealed
+msgid "Only what the party hasn’t seen"
+msgstr "Лише те, чого група не бачила"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party’s campaign has no articles yet."
+msgstr "У кампанії цієї групи ще немає матеріалів."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party is in no campaign, so it has no articles."
+msgstr "Ця група не належить до кампанії, тому матеріалів немає."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Unable to load the articles. Try again."
+msgstr "Не вдалося завантажити матеріали. Спробуйте ще раз."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article is no longer in the campaign."
+msgstr "Цього матеріалу вже немає в кампанії."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Revealed to the party"
+msgstr "Відкрито групі"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Not revealed to the party"
+msgstr "Не відкрито групі"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Reveal to the party"
+msgstr "Відкрити групі"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide from the party"
+msgstr "Приховати від групи"
+
+#. Whiteboard, for the Warden: the articles panel
+#, python-format
+msgid "Reveal “%(title)s” to the party?"
+msgstr "Відкрити «%(title)s» групі?"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article has no text."
+msgstr "У цьому матеріалі немає тексту."
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Add to the board"
+msgstr "Додати на дошку"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Drag onto the board to add it as a note"
+msgstr "Перетягніть на дошку, щоб додати як нотатку"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+#, python-format
+msgid "The party hasn’t seen “%(title)s”, and everyone can read a note on the board. Add it?"
+msgstr "Група ще не бачила «%(title)s», а нотатку на дошці можуть прочитати всі. Додати?"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Unable to add the article. Try again."
+msgstr "Не вдалося додати матеріал. Спробуйте ще раз."
+
+#. Change email, a field
+msgid "New email"
+msgstr "Нова електронна пошта"
+
+#. Change email, a field
+msgid "Confirm new email"
+msgstr "Підтвердьте нову електронну пошту"
+
+#. Login, under the form: before the Sign Up link
+msgid "New here?"
+msgstr "Вперше тут?"
+
+#. Sign up, under the form: before the Login link
+msgid "Already have an account?"
+msgstr "Вже маєте обліковий запис?"
+
+#. Creating a character: the button between two attributes, for screen readers
+msgid "Swap these two attributes"
+msgstr "Поміняти місцями ці два атрибути"

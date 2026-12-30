@@ -17,6 +17,7 @@ from .types import Container, Item, JSONText, json_list
 
 class Party(Model):
     __tablename__ = 'parties'
+    __table_args__ = (db.Index('ix_parties_owner_party_url', 'owner', 'party_url'),)
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'))
@@ -43,7 +44,7 @@ class Party(Model):
     notes: Mapped[str | None] = mapped_column(db.String(2000))
     members: Mapped[str | None] = mapped_column(db.String(2000))
     subowners: Mapped[str | None] = mapped_column(db.String(2000))
-    join_code: Mapped[str | None] = mapped_column(db.String(64))
+    join_code: Mapped[str | None] = mapped_column(db.String(64), index=True)
     party_url: Mapped[str | None] = mapped_column(db.String(200))
     owner_username: Mapped[str | None] = mapped_column(db.String(100))
     items: Mapped[str | None] = mapped_column(db.String)
@@ -60,6 +61,8 @@ class Party(Model):
     calendar_watch: Mapped[int] = mapped_column(db.Integer, nullable=False, default=0, server_default='0')
     # Which calendar the party page shows (#147): '' the game system's (Cairn: Vald), 'days' a plain day count, 'off'.
     calendar_style: Mapped[str] = mapped_column(db.String(8), nullable=False, default='', server_default='')
+    # The weather of one of its days (app/lib/weather.py): {'day', 'season', 'kind'}. None until one is rolled.
+    weather: Mapped[dict[str, Any] | None] = mapped_column(db.JSON(none_as_null=True), nullable=True)
     # Players may draw the dungeon on the whiteboard (#547) unless the Warden turns it off.
     players_draw_dungeon: Mapped[bool] = mapped_column(
         db.Boolean, nullable=False, default=True, server_default=db.true()

@@ -30,8 +30,8 @@ msgid "Password"
 msgstr "Passwort"
 
 #: app/forms.py:14
-msgid "Keep me logged in"
-msgstr "Angemeldet bleiben"
+msgid "Keep me logged in for 30 days"
+msgstr "30 Tage angemeldet bleiben"
 
 #: app/forms.py:15
 msgid "Login"
@@ -19745,6 +19745,10 @@ msgstr "Falsches Passwort."
 msgid "Code expired or too many attempts. Please start again."
 msgstr "Code abgelaufen oder zu viele Versuche. Bitte beginne erneut."
 
+#. Login, after ten wrong passwords for one account
+msgid "Too many tries. Wait ten minutes, or reset your password."
+msgstr "Zu viele Versuche. Warte zehn Minuten oder setze dein Passwort zurück."
+
 #. Application interface
 msgid "Email verification enabled."
 msgstr "E-Mail-Bestätigung aktiviert."
@@ -20564,10 +20568,10 @@ msgstr "Artikel löschen…"
 #. Application interface
 msgid ""
 "Markdown supported. Use the toolbar or type formatting directly. Type [[ to "
-"link an article."
+"link an article, item or monster."
 msgstr ""
 "Markdown wird unterstützt. Nutze die Werkzeugleiste oder gib Formatierung "
-"direkt ein. Tippe [[, um einen Artikel zu verknüpfen."
+"direkt ein. Tippe [[, um einen Artikel, Gegenstand oder ein Monster zu verknüpfen."
 
 #. Application interface
 msgid "Description exceeds 5 MB or 50,000 text characters. Shorten it before saving."
@@ -23999,3 +24003,154 @@ msgstr "Groß"
 #. Tools, a hex map result: save its picture
 msgid "Download image"
 msgstr "Bild herunterladen"
+
+#. Party page: the Warden's section with the wilderness and dungeon actions
+msgid "Actions"
+msgstr "Aktionen"
+
+#. Party page, for the Warden: copies the join code
+msgid "Invite players"
+msgstr "Spieler einladen"
+
+#. Party page, for the Warden: opens Backgrounds and Edit party
+msgid "Manage party"
+msgstr "Gruppe verwalten"
+
+#. Party page: the storage the whole party shares
+msgid "Shared gear"
+msgstr "Gemeinsame Ausrüstung"
+
+#. Party page, for the Warden: opens the Collect dialog
+msgid "Collect gold"
+msgstr "Gold einsammeln"
+
+#. Party page, Actions: the choice between Wilderness and Dungeon
+msgid "Where is the party?"
+msgstr "Wo ist die Gruppe?"
+
+#. Party page on phones: opens the list of its sections
+msgid "More"
+msgstr "Mehr"
+
+#. Party page on phones: the roll history
+msgid "Rolls"
+msgstr "Würfe"
+
+#. Party page, Actions: the day's weather
+msgid "not rolled yet"
+msgstr "noch nicht gewürfelt"
+
+#. Party page, Actions: the day's weather
+msgid "Change weather"
+msgstr "Wetter ändern"
+
+#. Party page, Actions: the day's weather
+msgid "Roll weather"
+msgstr "Wetter würfeln"
+
+#. Party page, Actions: the day's weather: choose it instead of rolling
+msgid "Choose"
+msgstr "Wählen"
+
+#. Roll history: the weather the Warden rolled or chose, and what it does
+#, python-format
+msgid "Weather: %(weather)s. %(effect)s"
+msgstr "Wetter: %(weather)s. %(effect)s"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide articles"
+msgstr "Artikel ausblenden"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Search articles"
+msgstr "Artikel suchen"
+
+#. Whiteboard, for the Warden: the articles panel: its search box
+msgid "Search titles and text"
+msgstr "Titel und Text durchsuchen"
+
+#. Whiteboard, for the Warden: the articles panel: shows only articles not revealed
+msgid "Only what the party hasn’t seen"
+msgstr "Nur was die Gruppe noch nicht gesehen hat"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party’s campaign has no articles yet."
+msgstr "Die Kampagne dieser Gruppe hat noch keine Artikel."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party is in no campaign, so it has no articles."
+msgstr "Diese Gruppe gehört zu keiner Kampagne und hat daher keine Artikel."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Unable to load the articles. Try again."
+msgstr "Die Artikel konnten nicht geladen werden. Versuche es erneut."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article is no longer in the campaign."
+msgstr "Dieser Artikel ist nicht mehr in der Kampagne."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Revealed to the party"
+msgstr "Der Gruppe aufgedeckt"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Not revealed to the party"
+msgstr "Der Gruppe nicht aufgedeckt"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Reveal to the party"
+msgstr "Der Gruppe aufdecken"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide from the party"
+msgstr "Vor der Gruppe verbergen"
+
+#. Whiteboard, for the Warden: the articles panel
+#, python-format
+msgid "Reveal “%(title)s” to the party?"
+msgstr "„%(title)s“ der Gruppe aufdecken?"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article has no text."
+msgstr "Dieser Artikel hat keinen Text."
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Add to the board"
+msgstr "Aufs Whiteboard"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Drag onto the board to add it as a note"
+msgstr "Aufs Whiteboard ziehen, um ihn als Notiz hinzuzufügen"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+#, python-format
+msgid "The party hasn’t seen “%(title)s”, and everyone can read a note on the board. Add it?"
+msgstr "Die Gruppe hat „%(title)s“ noch nicht gesehen, und eine Notiz auf dem Whiteboard können alle lesen. Hinzufügen?"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Unable to add the article. Try again."
+msgstr "Der Artikel konnte nicht hinzugefügt werden. Versuche es erneut."
+
+#. Change email, a field
+msgid "New email"
+msgstr "Neue E-Mail-Adresse"
+
+#. Change email, a field
+msgid "Confirm new email"
+msgstr "Neue E-Mail-Adresse bestätigen"
+
+#. Login, under the form: before the Sign Up link
+msgid "New here?"
+msgstr "Neu hier?"
+
+#. Sign up, under the form: before the Login link
+msgid "Already have an account?"
+msgstr "Schon ein Konto?"
+
+#. Creating a character: the button between two attributes, for screen readers
+msgid "Swap these two attributes"
+msgstr "Diese beiden Attribute tauschen"

@@ -11,6 +11,10 @@ def test_every_tab_bar_uses_the_shared_tabs():
     for path in live_templates():
         text = path.read_text()
         for tag in re.findall(r'<(?:div|nav)\b[^>]*(?:role="tablist"|class="[^"]*edition-tabs)[^>]*>', text):
+            if 'aria-orientation="vertical"' in tag:
+                continue  # The party page's sidebar: a list of sections, not a bar of tabs.
+            if 'id="board-docs-tabs"' in tag:
+                continue  # The whiteboard's open articles: documents to close, on a page without the site's styles.
             bars.append((str(path), 'kw-tabs' in tag))
     assert len(bars) >= 4 and all(shared for _, shared in bars), bars
 

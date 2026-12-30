@@ -28,8 +28,8 @@ msgid "Password"
 msgstr "Contraseña"
 
 #: app/forms.py:14 app/forms.py:15
-msgid "Keep me logged in"
-msgstr "Mantener la sesión"
+msgid "Keep me logged in for 30 days"
+msgstr "Mantener la sesión durante 30 días"
 
 #: app/forms.py:15 app/forms.py:16 app/templates/auth/discord.html:35
 msgid "Login"
@@ -27584,6 +27584,10 @@ msgstr "Contraseña incorrecta."
 msgid "Code expired or too many attempts. Please start again."
 msgstr "Código caducado o demasiados intentos. Vuelve a empezar."
 
+#. Login, after ten wrong passwords for one account
+msgid "Too many tries. Wait ten minutes, or reset your password."
+msgstr "Demasiados intentos. Espera diez minutos o restablece tu contraseña."
+
 #: app/blueprints/auth.py:402
 msgid "Email verification enabled."
 msgstr "Verificación por correo activada."
@@ -41241,10 +41245,10 @@ msgstr "Eliminar artículo…"
 #: app/templates/campaigns/forms.html:26
 msgid ""
 "Markdown supported. Use the toolbar or type formatting directly. Type [[ "
-"to link an article."
+"to link an article, item or monster."
 msgstr ""
 "Compatible con Markdown. Usa la barra de herramientas o escribe el "
-"formato directamente. Escribe [[ para enlazar un artículo."
+"formato directamente. Escribe [[ para enlazar un artículo, objeto o monstruo."
 
 #: app/templates/campaigns/forms.html:27
 msgid ""
@@ -53003,8 +53007,8 @@ msgstr "Un encabezado ### con su título."
 msgid "Below it, its fields as list items: **Pay**, **Quest-giver**, **Destination** and **Travel**. Each is optional."
 msgstr "Debajo, sus campos como elementos de lista: **Pay**, **Quest-giver**, **Destination** y **Travel**. Todos son opcionales."
 
-msgid "The quest-giver and destination are articles of this campaign: write their titles as [[links]]. Taking the job shows them to the party."
-msgstr "Quien lo encarga y el destino son artículos de esta campaña: escribe sus títulos como [[enlaces]]. Al aceptar el trabajo se le muestran al grupo."
+msgid "The quest-giver and destination are a name, or an article of this campaign as a [[link]] with its title. Taking the job shows those articles to the party."
+msgstr "Quien lo encarga y el destino son un nombre, o un artículo de esta campaña como [[enlace]] con su título. Al aceptar el trabajo, esos artículos se le muestran al grupo."
 
 msgid "Then its details (Markdown): what the party is asked to do."
 msgstr "Luego sus detalles (Markdown): lo que se le pide al grupo."
@@ -54565,3 +54569,210 @@ msgstr "Tamaño del mapa"
 #. Tools, a hex map result: save its picture
 msgid "Download image"
 msgstr "Descargar imagen"
+
+#. Party page: the Warden's section with the wilderness and dungeon actions
+msgid "Actions"
+msgstr "Acciones"
+
+#. Party page, for the Warden: copies the join code
+msgid "Invite players"
+msgstr "Invitar jugadores"
+
+#. Party page, for the Warden: opens Backgrounds and Edit party
+msgid "Manage party"
+msgstr "Gestionar grupo"
+
+#. Party page: the storage the whole party shares
+msgid "Shared gear"
+msgstr "Equipo compartido"
+
+#. Party page, for the Warden: opens the Collect dialog
+msgid "Collect gold"
+msgstr "Cobrar oro"
+
+#. Party page, Actions: the choice between Wilderness and Dungeon
+msgid "Where is the party?"
+msgstr "¿Dónde está el grupo?"
+
+#. Party page on phones: opens the list of its sections
+msgid "More"
+msgstr "Más"
+
+#. Party page, Actions: the day's weather
+msgid "not rolled yet"
+msgstr "sin tirar todavía"
+
+#. Party page, Actions: the day's weather
+msgid "Change weather"
+msgstr "Cambiar clima"
+
+#. Party page, Actions: the day's weather
+msgid "Roll weather"
+msgstr "Tirar clima"
+
+#. Party page, Actions: the day's weather: choose it instead of rolling
+msgid "Choose"
+msgstr "Elegir"
+
+#. Roll history: the weather the Warden rolled or chose, and what it does
+#, python-format
+msgid "Weather: %(weather)s. %(effect)s"
+msgstr "Clima: %(weather)s. %(effect)s"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide articles"
+msgstr "Ocultar artículos"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Search articles"
+msgstr "Buscar artículos"
+
+#. Whiteboard, for the Warden: the articles panel: its search box
+msgid "Search titles and text"
+msgstr "Buscar en títulos y texto"
+
+#. Whiteboard, for the Warden: the articles panel: shows only articles not revealed
+msgid "Only what the party hasn’t seen"
+msgstr "Solo lo que el grupo no ha visto"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party’s campaign has no articles yet."
+msgstr "La campaña de este grupo aún no tiene artículos."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This party is in no campaign, so it has no articles."
+msgstr "Este grupo no está en ninguna campaña, así que no tiene artículos."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Unable to load the articles. Try again."
+msgstr "No se pudieron cargar los artículos. Inténtalo de nuevo."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Try again"
+msgstr "Reintentar"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article is no longer in the campaign."
+msgstr "Este artículo ya no está en la campaña."
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Revealed to the party"
+msgstr "Revelado al grupo"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Not revealed to the party"
+msgstr "Sin revelar al grupo"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Reveal to the party"
+msgstr "Revelar al grupo"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "Hide from the party"
+msgstr "Ocultar al grupo"
+
+#. Whiteboard, for the Warden: the articles panel
+#, python-format
+msgid "Reveal “%(title)s” to the party?"
+msgstr "¿Revelar «%(title)s» al grupo?"
+
+#. Whiteboard, for the Warden: the articles panel
+msgid "This article has no text."
+msgstr "Este artículo no tiene texto."
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Add to the board"
+msgstr "Añadir a la pizarra"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Drag onto the board to add it as a note"
+msgstr "Arrástralo a la pizarra para añadirlo como nota"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+#, python-format
+msgid "The party hasn’t seen “%(title)s”, and everyone can read a note on the board. Add it?"
+msgstr "El grupo no ha visto «%(title)s», y todos pueden leer una nota en la pizarra. ¿Añadirla?"
+
+#. Whiteboard, for the Warden: an article put on the board as a note (#664)
+msgid "Unable to add the article. Try again."
+msgstr "No se pudo añadir el artículo. Inténtalo de nuevo."
+
+#. Campaigns, job editor: links to articles that do not exist
+msgid "This campaign has no article titled:"
+msgstr "Esta campaña no tiene ningún artículo titulado:"
+
+#. Campaigns, job editor: links to articles that do not exist
+msgid "Create them empty, or take off the [[ ]] to keep just the name. A party that takes the job is shown its articles, empty or not."
+msgstr "Créalos vacíos, o quita los [[ ]] para dejar solo el nombre. Al grupo que acepte el trabajo se le muestran sus artículos, vacíos o no."
+
+#. Campaigns, job editor: links to articles that do not exist
+msgid "Create the articles and save"
+msgstr "Crear los artículos y guardar"
+
+#. Format guide, Articles: links to items and monsters
+msgid "An adventure's items and monsters link the same way, for the Warden: [[Mud Sieve]] opens the item, to send it to a party, and players read just its name. If an article has the same title, write [[item:Mud Sieve]] or [[monster:Blood Olm]]."
+msgstr "Los objetos y monstruos de una aventura se enlazan igual, para el Guardián: [[Mud Sieve]] abre el objeto, para enviárselo a un grupo, y los jugadores leen solo su nombre. Si un artículo tiene el mismo título, escribe [[item:Mud Sieve]] o [[monster:Blood Olm]]."
+
+#. Parties, with none yet
+msgid "Have a join code from your Warden? Enter it when you create your character, or on the sheet of one you have, with Join a party."
+msgstr "¿Tienes un código de acceso de tu Guardián? Escríbelo al crear tu personaje, o en la hoja de uno que ya tengas, con Unirse a un grupo."
+
+#. Parties, with none yet: a link
+msgid "Your characters"
+msgstr "Tus personajes"
+
+#. Error page, 403
+msgid "You can't open this page"
+msgstr "No puedes abrir esta página"
+
+#. Error page, 403
+msgid "It belongs to someone else, or only its Warden can open it."
+msgstr "Es de otra persona, o solo puede abrirla su Guardián."
+
+#. Error page, 404
+msgid "Page not found"
+msgstr "Página no encontrada"
+
+#. Error page, 404
+msgid "The link may be wrong, or what it showed was deleted."
+msgstr "Puede que el enlace esté mal, o que se haya borrado lo que mostraba."
+
+#. Error page, 500
+msgid "Something went wrong"
+msgstr "Algo ha fallado"
+
+#. Error page, 500
+msgid "The mistake is ours, not yours. Try again in a moment."
+msgstr "El fallo es nuestro, no tuyo. Inténtalo de nuevo en un momento."
+
+#. Error page, buttons
+msgid "Go to your characters"
+msgstr "Ir a tus personajes"
+
+#. Error page, buttons
+msgid "Go to your parties"
+msgstr "Ir a tus grupos"
+
+#. Error page, buttons
+msgid "Go to the home page"
+msgstr "Ir a la página de inicio"
+
+#. Change email, a field
+msgid "New email"
+msgstr "Correo nuevo"
+
+#. Change email, a field
+msgid "Confirm new email"
+msgstr "Confirmar correo nuevo"
+
+#. Login, under the form: before the Sign Up link
+msgid "New here?"
+msgstr "¿Es tu primera vez aquí?"
+
+#. Sign up, under the form: before the Login link
+msgid "Already have an account?"
+msgstr "¿Ya tienes una cuenta?"
+
+#. Creating a character: the button between two attributes, for screen readers
+msgid "Swap these two attributes"
+msgstr "Intercambiar estos dos atributos"
