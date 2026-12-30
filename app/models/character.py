@@ -37,7 +37,7 @@ class Character(SystemStats, Model):
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
     url_name: Mapped[str | None] = mapped_column(db.String(100))
-    owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'))
+    owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), index=True)
     owner_username: Mapped[str | None] = mapped_column(db.String(100))
     created_at: Mapped[datetime | None] = mapped_column(db.DateTime(timezone=True), server_default=func.now())
 

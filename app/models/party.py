@@ -19,7 +19,7 @@ class Party(Model):
     __tablename__ = 'parties'
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
-    owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'))
+    owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), index=True)
     # The Warden's campaign this party plays in (several parties can share one, as in West Marches).
     campaign_id: Mapped[int | None] = mapped_column(
         db.Integer, db.ForeignKey('campaigns.id', ondelete='SET NULL'), index=True
