@@ -17,9 +17,10 @@ from .types import Container, Item, JSONText, json_list
 
 class Party(Model):
     __tablename__ = 'parties'
+    __table_args__ = (db.Index('ix_parties_owner_party_url', 'owner', 'party_url'),)
 
     id: Mapped[int] = mapped_column(db.Integer, primary_key=True)
-    owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    owner: Mapped[int | None] = mapped_column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'))
     # The Warden's campaign this party plays in (several parties can share one, as in West Marches).
     campaign_id: Mapped[int | None] = mapped_column(
         db.Integer, db.ForeignKey('campaigns.id', ondelete='SET NULL'), index=True
@@ -43,7 +44,7 @@ class Party(Model):
     notes: Mapped[str | None] = mapped_column(db.String(2000))
     members: Mapped[str | None] = mapped_column(db.String(2000))
     subowners: Mapped[str | None] = mapped_column(db.String(2000))
-    join_code: Mapped[str | None] = mapped_column(db.String(64))
+    join_code: Mapped[str | None] = mapped_column(db.String(64), index=True)
     party_url: Mapped[str | None] = mapped_column(db.String(200))
     owner_username: Mapped[str | None] = mapped_column(db.String(100))
     items: Mapped[str | None] = mapped_column(db.String)

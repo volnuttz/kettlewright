@@ -11,7 +11,7 @@ import logging
 import os
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, Response, has_request_context, request
+from flask import Flask, Response, g, has_request_context, request
 import urllib.parse
 from flask_cors import CORS
 from flask_login import current_user
@@ -107,8 +107,7 @@ def create_app() -> Flask:
 
     @login_manager.user_loader
     def load_user(user_id: str) -> User | None:
-        # since the user_id is the primary key
-        return db.session.get(User, int(user_id))
+        return User.from_session(user_id)
 
     # The whiteboard inside a Discord Activity has no cookie session; its requests carry a token (#423).
     from app.lib.activity import load_request_user
@@ -132,6 +131,11 @@ def create_app() -> Flask:
         if request.is_json:
             return {'reason': 'csrf', 'message': error.description}, 400, {'Cache-Control': 'no-store'}
         return error.description or '', 400
+
+    # The 403, 404 and 500 pages. Blueprints' own handlers (the API's) and CSRFError's come first.
+    from app.errors import init_errors
+
+    init_errors(app)
 
     # blueprint for auth routes
     from app.blueprints import auth as auth_blueprint
@@ -327,6 +331,16 @@ def create_app() -> Flask:
         from app.lib.dice_feedback import send_queued_dice as send
 
         return send(response, request)
+
+    # What every browser is told about the site's pages. A route that sets one of these itself keeps its own.
+    @app.after_request
+    def security_headers(response: Response) -> Response:
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        # Another site can't show a page in a frame and lead someone to click in it. Discord does frame the Activity.
+        if not g.get('framed_by_discord'):
+            response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+        return response
 
     # ?lang= only covers its own request; the HTMX and fetch calls a page makes
     # afterwards read the kw_lang cookie, so keep the cookie in step with it.

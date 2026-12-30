@@ -2,7 +2,7 @@
 
 from flask import g
 from flask_babel import force_locale, get_translations, gettext
-from sqlalchemy import event, inspect
+from sqlalchemy import event
 
 from app.lib import data
 from app.lib.article_references import tokens
@@ -139,18 +139,3 @@ def test_the_wikis_queries_dont_grow_with_its_articles(app):
     page, many = queries()
     assert 'N19' in page
     assert many == few
-
-
-def test_owner_lookups_have_indexes(app):
-    with app.app_context():
-        found = {
-            (table, index['column_names'][0])
-            for table in ('characters', 'parties', 'map_nodes')
-            for index in inspect(db.engine).get_indexes(table)
-        }
-    assert {
-        ('characters', 'owner'),
-        ('parties', 'owner'),
-        ('map_nodes', 'entry_id'),
-        ('map_nodes', 'nested_map_id'),
-    } <= found

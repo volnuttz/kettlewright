@@ -1,4 +1,6 @@
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}
+{% block title %}{{ _('Privacy Policy') }}{% endblock %}
+{% block content %}
 {# Privacy Policy (#455), linked from sign-up, About, the Discord page and Discord's app settings.
    Keep it true to the code: update it with any change to what is stored, shared or kept. #}
 <section class="body-container legal-page">
@@ -101,8 +103,8 @@
       <li><strong>Google reCAPTCHA</strong>, when it is turned on, on the sign-up page only, to stop automated
         sign-ups. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s
         Privacy Policy</a>;</li>
-      <li>font and code delivery networks (Google Fonts, cdnjs, unpkg, jsDelivr and esm.sh), from which your browser
-        loads fonts and libraries. Like any website, they receive your IP address and browser details;</li>
+      <li>font and code delivery networks (Google Fonts, cdnjs and esm.sh), from which your browser
+        loads fonts, icons and the map editor. Like any website, they receive your IP address and browser details;</li>
       <li><strong>Google Sign-In</strong>, if you link your Google account. See
         <a href="#google">Google account data</a> above and
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s Privacy Policy</a>;</li>

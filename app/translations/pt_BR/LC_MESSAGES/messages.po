@@ -20946,6 +20946,10 @@ msgstr "Senha incorreta."
 msgid "Code expired or too many attempts. Please start again."
 msgstr "Código expirado ou excesso de tentativas. Comece novamente."
 
+#. Login, after ten wrong passwords for one account
+msgid "Too many tries. Wait ten minutes, or reset your password."
+msgstr "Muitas tentativas. Aguarde dez minutos ou redefina sua senha."
+
 #. Application interface
 msgid "Email verification enabled."
 msgstr "Verificação por e-mail ativada."
@@ -25439,3 +25443,23 @@ msgstr "A equipe ainda não viu “%(title)s”, e todos podem ler uma nota no q
 #. Whiteboard, for the Warden: an article put on the board as a note (#664)
 msgid "Unable to add the article. Try again."
 msgstr "Não foi possível adicionar o artigo. Tente novamente."
+
+#. Change email, a field
+msgid "New email"
+msgstr "Novo e-mail"
+
+#. Change email, a field
+msgid "Confirm new email"
+msgstr "Confirmar novo e-mail"
+
+#. Login, under the form: before the Sign Up link
+msgid "New here?"
+msgstr "Primeira vez aqui?"
+
+#. Sign up, under the form: before the Login link
+msgid "Already have an account?"
+msgstr "Já tem uma conta?"
+
+#. Creating a character: the button between two attributes, for screen readers
+msgid "Swap these two attributes"
+msgstr "Trocar estes dois atributos"
