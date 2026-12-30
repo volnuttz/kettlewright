@@ -182,12 +182,7 @@ def my_parties() -> list[Party]:
 
 
 def my_campaigns() -> list[Campaign]:
-    return (
-        Campaign.query.filter_by(owner_id=current_user.id)
-        .options(selectinload(Campaign.entries))
-        .order_by(Campaign.name)
-        .all()
-    )
+    return Campaign.query.filter_by(owner_id=current_user.id).order_by(Campaign.name).all()
 
 
 def article(entry_id: int) -> ContentEntry:

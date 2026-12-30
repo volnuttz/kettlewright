@@ -136,7 +136,7 @@ def new_campaign(name: str | None) -> WerkzeugResponse:
 def index() -> ResponseReturnValue:
     if request.method == 'POST':
         return new_campaign(request.form.get('name'))
-    from app.lib.campaign_wiki import cover_image
+    from app.lib.campaign_wiki import cover_image, cover_rows
     from app.lib.campaign_parties import parties_view
     from app.lib.stars import starred_cards
 
@@ -153,7 +153,13 @@ def index() -> ResponseReturnValue:
             **parties_view(current_user.id),
         )
     campaigns_list = my_campaigns()
-    entries = library_entries().order_by(ContentEntry.title).all()
+    entries = (
+        cover_rows(current_user.id)
+        .filter(ContentEntry.category != PARTY_NOTE)
+        .order_by(None)
+        .order_by(ContentEntry.title)
+        .all()
+    )
     by_campaign = {campaign.id: [e for e in entries if e.campaign_id == campaign.id] for campaign in campaigns_list}
     return render_template(
         'campaigns/index.html',
@@ -285,7 +291,7 @@ def lobby(campaign_id: int) -> ResponseReturnValue:
     """The campaign lobby, for its Warden: its name, parties and modules. POST renames it.
 
     No wiki here: a module's card opens it in wiki mode, and Read everything as wiki opens all of it."""
-    from app.lib.campaign_wiki import campaign_entries, module_cover
+    from app.lib.campaign_wiki import cover_rows, module_cover
     from app.lib.campaign_parties import party_cards
     from app.lib.modules import marketplace, module_counts
 
@@ -312,7 +318,10 @@ def lobby(campaign_id: int) -> ResponseReturnValue:
         .filter(ContentEntry.campaign_id == campaign.id, PartyPresentation.published.is_(True))
     ):
         counts[party_id] = counts.get(party_id, 0) + 1
-    entries = campaign_entries(campaign)
+    entries = cover_rows(campaign.owner_id).filter(ContentEntry.campaign_id == campaign.id).all()
+    module_entries: dict[int | None, list[Any]] = {}
+    for entry in entries:
+        module_entries.setdefault(entry.module_id, []).append(entry)
     # Add existing party (#483): the Warden's parties without a campaign first, then those of their other campaigns.
     others: dict[Campaign | None, list[Party]] = {}
     for party in sorted(
@@ -347,7 +356,9 @@ def lobby(campaign_id: int) -> ResponseReturnValue:
             if party.id in counts and party.campaign_id != campaign.id
         ],
         modules=[(module, module_counts(module)) for module in campaign.modules],
-        module_covers={module.id for module in campaign.modules if module_cover(module, list(module.entries))},
+        module_covers={
+            module.id for module in campaign.modules if module_cover(module, module_entries.get(module.id, []))
+        },
         marketplace=marketplace(campaign),
     )
 

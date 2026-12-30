@@ -1,14 +1,19 @@
 """Work a page used to repeat (translations, tables, a map's links) is done once, with the same result."""
 
+import subprocess
+import sys
+
 from flask import g
 from flask_babel import force_locale, get_translations, gettext
 from sqlalchemy import event
+from sqlalchemy.orm import Session
 
 from app.lib import data
 from app.lib.article_references import tokens
 from app.lib.calendar import calendar
-from app.lib.campaigns import map_projection
+from app.lib.campaigns import article_entries, map_projection
 from app.lib.generator_labels import generator_labels
+from app.lib.modules import module_counts
 from app.lib.monsters import monster_catalog
 from app.models import Campaign, ContentEntry, MapNode, Module, PointcrawlMap, User, db
 from kettlewright import system
@@ -139,3 +144,74 @@ def test_the_wikis_queries_dont_grow_with_its_articles(app):
     page, many = queries()
     assert 'N19' in page
     assert many == few
+
+
+def test_template_texts_format_as_jinjas_do(app):
+    """Escaped, with variables, %% as a percent sign, and the same inside a loop."""
+    render = lambda source, **values: app.jinja_env.from_string(source).render(**values)
+    with app.test_request_context('/'):
+        assert render("{{ _('100%% done') }}") == '100% done'
+        assert render("{{ _('Hello %(name)s', name=name) }}", name='<b>') == 'Hello &lt;b&gt;'
+        assert render("{{ gettext('A <b>') }}") == 'A <b>'  # The text itself is markup, as before.
+        assert render("{% trans n=2 %}{{ n }} maps{% endtrans %}") == '2 maps'
+    with app.test_request_context('/?lang=es'):
+        spanish = gettext('Monsters')
+        assert render("{% for i in [1, 2] %}{% set x = i %}{{ x }}{{ _('Monsters') }}{% endfor %}") == (
+            f'1{spanish}2{spanish}'
+        )
+
+
+def test_a_modules_counts_tell_maps_from_articles(app):
+    """The same answer as map_only(), which reads the loaded articles."""
+    with app.app_context():
+        _user_id, _campaign_id, map_id = _world(2)
+        module = Module.query.first()
+        for body in ('', ' \n\t', 'Text'):  # Two maps and nothing else, and an article with its map.
+            entry = ContentEntry(
+                owner_id=module.campaign.owner_id, campaign=module.campaign, module=module, category='map', title='M'
+            )
+            entry.body = body
+            entry.pointcrawl = PointcrawlMap(kind='freeform')
+            db.session.add(entry)
+        inside = ContentEntry(
+            owner_id=module.campaign.owner_id, campaign=module.campaign, module=module, category='dungeon', title='In'
+        )
+        inside.pointcrawl = PointcrawlMap(kind='dungeon')
+        db.session.add(inside)
+        db.session.flush()
+        db.session.add(MapNode(map_id=map_id, entry_id=inside.id, number=99, x=1, y=1))
+        db.session.commit()
+        entries = list(module.entries)
+        counts = module_counts(module)
+        assert counts['maps'] == sum(1 for entry in entries if entry.pointcrawl)
+        assert counts['articles'] == len(article_entries(entries))
+        assert (counts['maps'], counts['articles']) == (5, 4)
+
+
+def test_the_campaign_pages_dont_load_every_article(app):
+    """The campaigns list, a campaign and the article form only count and name them."""
+    with app.app_context():
+        user_id, campaign_id, _map_id = _world(60)
+    client = app.test_client()
+    login(client, user_id)
+    loaded = []
+    listener = lambda _session, row: loaded.append(row) if isinstance(row, ContentEntry) else None
+    event.listen(Session, 'loaded_as_persistent', listener)
+    try:
+        for url in ('/campaigns/', f'/campaigns/{campaign_id}/', f'/materials/new?campaign_id={campaign_id}'):
+            loaded.clear()
+            assert client.get(url).status_code == 200
+            assert len(loaded) < 10, url
+    finally:
+        event.remove(Session, 'loaded_as_persistent', listener)
+
+
+def test_only_the_commands_load_the_migrations():
+    """`flask db` finds them on app:application; the web process (wsgi.py) does without."""
+    code = (
+        'import sys; from app import create_app; app = create_app(migrations=%s); '
+        'print("migrate" in app.extensions, "alembic" in sys.modules)'
+    )
+    for migrations in (True, False):
+        run = subprocess.run([sys.executable, '-c', code % migrations], capture_output=True, text=True, check=True)
+        assert run.stdout.splitlines()[-1] == f'{migrations} {migrations}'

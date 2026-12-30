@@ -46,7 +46,7 @@
 <div class="generated-article" x-show="graph.children?.length" x-cloak><h3>{{ _('Child articles') }}</h3><div class="rich-content" x-html="$richHTML(childrenPreview())"></div></div>
 <input type="hidden" name="draft" :value="JSON.stringify(graph)">
 <p class="campaign-status" role="status" x-text="status"></p>
-{% set editing = true %}{% set nested_maps = [] %}{% set locations = [] %}
+{% set editing = true %}
 {% include 'campaigns/canvas.html' %}
 
 </form>

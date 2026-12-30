@@ -52,6 +52,7 @@ from app.lib.campaigns import (
 )
 from app.lib.content_types import PARTY_NOTE
 from app.lib.campaigns import (
+    known_entries,
     attach_map,
     map_only,
     ensure_article_tree_maps,
@@ -202,7 +203,8 @@ def map_edit(map_id: int) -> ResponseReturnValue:
         types = (POINT_TYPES - {'map_note'}) | HEX_ARTICLE_TYPES
         hex_articles = [
             {'id': item.id, 'title': item.title, 'category': item.category}
-            for item in ContentEntry.query.filter_by(owner_id=current_user.id, campaign_id=entry.campaign_id)
+            for item in db.session.query(ContentEntry.id, ContentEntry.title, ContentEntry.category)
+            .filter_by(owner_id=current_user.id, campaign_id=entry.campaign_id)
             .filter(ContentEntry.category.in_(types), ContentEntry.id != entry.id)
             .order_by(ContentEntry.title)
             .all()
@@ -225,16 +227,6 @@ def map_edit(map_id: int) -> ResponseReturnValue:
         inside=maps_showing(entry),
         article_url=None if map_only(entry) else url_for('campaigns.edit_entry', entry_id=entry.id),
         reveal_parties=reveal_choices(entry),
-        nested_maps=PointcrawlMap.query.join(ContentEntry)
-        .filter(
-            ContentEntry.owner_id == current_user.id,
-            ContentEntry.campaign_id == entry.campaign_id,
-            PointcrawlMap.id != pointcrawl.id,
-        )
-        .all(),
-        locations=ContentEntry.query.filter_by(owner_id=current_user.id, campaign_id=entry.campaign_id)
-        .filter(ContentEntry.category.in_(POINT_TYPES))
-        .all(),
     )
 
 
@@ -447,14 +439,15 @@ def party_map_view(party_id: int, map_id: int) -> ResponseReturnValue:
     row = map_presentation(party, pointcrawl)
     warden = party.owner == current_user.id
     # Inside the party wiki (#476): its sidebar lists the maps and articles, this map marked.
-    context = party_context(party, owner_view=warden, owner_id=current_user.id)
+    known = known_entries(party.id)
+    context = party_context(party, owner_view=warden, owner_id=current_user.id, known=known)
     context.update(breadcrumbs=[], current_map_id=pointcrawl.id)
     return render_template(
         'campaigns/party_map.html',
         pointcrawl=pointcrawl,
         row=row,
         csrf=generate_csrf(),
-        graph=map_projection(pointcrawl, party.id),
+        graph=map_projection(pointcrawl, party.id, known),
         state=map_state(party, pointcrawl, row),
         warden=warden,
         map_only=map_only(pointcrawl.entry),

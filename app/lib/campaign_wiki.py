@@ -26,14 +26,15 @@ from app.lib.translations import N_
 from app.lib.article_references import bind_references, headings, warden_reference_urls
 from app.lib.campaigns import article_entries, map_related_ids, material_hierarchy, preload_entries
 from app.lib.content_types import CATEGORIES, CATEGORY_GROUPS, PARTY_NOTE
-from app.models import ContentEntry
+from app.models import db, ContentEntry
 
 if TYPE_CHECKING:
     from app.models.campaign import Campaign
     from app.models.campaign import Module
     from app.models.party import Party
-    from collections.abc import Callable
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable, Sequence
+    from sqlalchemy import Row
+    from sqlalchemy.orm import Query
 
 
 def _id(entry: ContentEntry | dict[str, Any]) -> int:
@@ -53,6 +54,24 @@ def campaign_entries(campaign: Campaign) -> list[ContentEntry]:
         ContentEntry.query.filter_by(owner_id=campaign.owner_id, campaign_id=campaign.id)
         .order_by(ContentEntry.id)
         .all()
+    )
+
+
+def cover_rows(owner_id: int) -> Query[Any]:
+    """The owner's articles as cover_image and module_cover read them, and nothing else: a page that only counts them
+    and looks for a picture doesn't load each one with its map and who was shown it."""
+    return (
+        db.session.query(
+            ContentEntry.id,
+            ContentEntry.campaign_id,
+            ContentEntry.module_id,
+            ContentEntry.category,
+            ContentEntry.title,
+            ContentEntry.image,
+            ContentEntry.body,
+        )
+        .filter(ContentEntry.owner_id == owner_id)
+        .order_by(ContentEntry.id)
     )
 
 
@@ -344,25 +363,39 @@ def _member_kinds(entries: list[dict[str, Any]], authors: dict[int, dict[str, An
 
 @overload
 def party_context(
-    party: Party, entry_id: None = None, owner_view: bool = False, owner_id: int | None = None
+    party: Party,
+    entry_id: None = None,
+    owner_view: bool = False,
+    owner_id: int | None = None,
+    known: dict[int, dict[str, Any]] | None = None,
 ) -> dict[str, Any]: ...
 @overload
 def party_context(
-    party: Party, entry_id: int | None, owner_view: bool = False, owner_id: int | None = None
+    party: Party,
+    entry_id: int | None,
+    owner_view: bool = False,
+    owner_id: int | None = None,
+    known: dict[int, dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None: ...
 def party_context(
-    party: Party, entry_id: int | None = None, owner_view: bool = False, owner_id: int | None = None
+    party: Party,
+    entry_id: int | None = None,
+    owner_view: bool = False,
+    owner_id: int | None = None,
+    known: dict[int, dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
     """A party member's page for one revealed article, or (entry_id=None) the party's wiki home.
 
     Built from published versions only. The home is the one place for everything the party knows (#440):
-    the party notes, then what was revealed by type."""
+    the party notes, then what was revealed by type. known: the party's known_entries, when the page already read
+    them."""
     from app.lib.campaigns import known_entries, party_knowledge_tree
 
-    entries, hierarchy = party_knowledge_tree(party.id)
+    known = known_entries(party.id) if known is None else known
+    entries, hierarchy = party_knowledge_tree(party.id, known)
     # Maps open on the party map page (fog and pins), never as wiki articles.
     maps = wiki_maps(
-        known_entries(party.id).values(),
+        known.values(),
         lambda item: url_for('campaigns.party_map_view', party_id=party.id, map_id=item['map_id']),
     )
     by_id = {entry['id']: entry for entry in entries}
@@ -418,7 +451,7 @@ def party_context(
     entry = by_id.get(entry_id)
     if entry is None:
         # A map's pin (#571): not listed in the wiki (it lives on its map), but its page opens from the map.
-        pin = known_entries(party.id).get(entry_id)
+        pin = known.get(entry_id)
         if pin is None or pin['map_only'] or pin['category'] != 'map_note':
             return None
         entry = by_id[entry_id] = pin
@@ -479,7 +512,7 @@ def first_image(body: str) -> str | None:
     return None
 
 
-def cover_image(campaign: Campaign, entries: list[ContentEntry]) -> str | None:
+def cover_image(campaign: Campaign, entries: Sequence[ContentEntry | Row[Any]]) -> str | None:
     """The campaign's picture, else the first in its modules' or its own front page, else in its other articles."""
     if campaign.image:  # Its own picture (#476).
         return campaign.image
@@ -495,7 +528,7 @@ def cover_image(campaign: Campaign, entries: list[ContentEntry]) -> str | None:
     return None
 
 
-def module_cover(module: Module, entries: list[ContentEntry]) -> str | None:
+def module_cover(module: Module, entries: Sequence[ContentEntry | Row[Any]]) -> str | None:
     """A module's picture: the first in its description (or an Overview named after it), else in its articles."""
     if first_image(module.description):
         return first_image(module.description)

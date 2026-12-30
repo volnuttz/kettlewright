@@ -23,6 +23,7 @@ from app.lib.rich_content import normalize_content, render_content, RICH_PREFIX
 from app.lib.article_references import private_reference_urls, reference_urls
 from app.lib.hexes import default_grid, remap, validate_grid
 from app.lib.content_types import (
+    PARTY_NOTE,
     CATEGORIES,
     HEX_ARTICLE_TYPES,
     POINT_TYPES,
@@ -37,7 +38,6 @@ from typing import Any, TYPE_CHECKING, TypeVar
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from flask_sqlalchemy.query import Query
 
 PATH_TYPES = ('standard', 'hidden', 'conditional')
 # An image map (#506) is a picture with pins: its drawing is one locked image (maps/editor.js).
@@ -63,8 +63,6 @@ def owned(model: type[OwnedT], object_id: int) -> OwnedT:
 
 def delete_party_notes(party_id: int) -> None:
     """Party notes exist only for their party: delete them with it. The caller commits."""
-    from app.lib.content_types import PARTY_NOTE
-
     for entry in (
         ContentEntry.query.join(PartyPresentation)
         .filter(PartyPresentation.party_id == party_id, ContentEntry.category == PARTY_NOTE)
@@ -434,11 +432,15 @@ def known_entries(party_id: int) -> dict[int, dict[str, Any]]:
     return known
 
 
-def party_knowledge_tree(party_id: int) -> tuple[list[dict[Any, Any]], list[dict[Any, Any]]]:
+def party_knowledge_tree(
+    party_id: int, known: dict[int, dict[str, Any]] | None = None
+) -> tuple[list[dict[Any, Any]], list[dict[Any, Any]]]:
+    """The party's articles and their tree; known: its known_entries, when the page already read them."""
+    known = known_entries(party_id) if known is None else known
     # Maps are listed apart (the party opens them from its Map button); paths live on their maps.
     entries = {
         entry_id: entry
-        for entry_id, entry in known_entries(party_id).items()
+        for entry_id, entry in known.items()
         if not entry['map_only']
         and entry['category'] != 'map_note'
         and (entry['category'] != 'path' or not db.session.get_one(ContentEntry, entry_id).map_edges)
@@ -454,8 +456,13 @@ def party_knowledge_tree(party_id: int) -> tuple[list[dict[Any, Any]], list[dict
     return list(entries.values()), hierarchy
 
 
-def map_projection(pointcrawl: PointcrawlMap, party_id: int | None = None) -> dict[str, Any]:
-    known = known_entries(party_id) if party_id is not None else None
+def map_projection(
+    pointcrawl: PointcrawlMap, party_id: int | None = None, known: dict[int, dict[str, Any]] | None = None
+) -> dict[str, Any]:
+    """A map as its editor (party_id=None) or a party sees it; known: the party's known_entries, when the page already
+    read them."""
+    if known is None and party_id is not None:
+        known = known_entries(party_id)
     if known is not None and pointcrawl.entry_id not in known:
         abort(404)
 
@@ -472,6 +479,19 @@ def map_projection(pointcrawl: PointcrawlMap, party_id: int | None = None) -> di
             'references': private_reference_urls(entry, loaded),
         }
 
+    # Its points' and paths' articles in a few queries, not a few for each one. The names keep them loaded.
+    _points = db.session.scalars(
+        select(MapNode)
+        .where(MapNode.map_id == pointcrawl.id)
+        .options(
+            selectinload(MapNode.entry).selectinload(ContentEntry.pointcrawl),
+            selectinload(MapNode.nested_map),
+            *([selectinload(MapNode.entry).selectinload(ContentEntry.children)] if known is None else []),
+        )
+    ).all()
+    _paths = db.session.scalars(
+        select(MapEdge).where(MapEdge.map_id == pointcrawl.id).options(selectinload(MapEdge.entry))
+    ).all()
     root = content(pointcrawl.entry)
     assert root is not None  # A party only gets here for a map it was shown (checked above).
     result = {
@@ -872,30 +892,35 @@ def article_descendant_ids(entry: ContentEntry) -> set[int]:
     return descendants
 
 
-def article_parent_choices(entries: Query, entry: ContentEntry | None = None) -> list[dict[str, str]]:
+def article_parent_choices(owner_id: int, entry: ContentEntry | None = None) -> list[dict[str, str]]:
+    """Every article of the owner's that this one could go in, with the titles above it. Reads only the columns it
+    shows: a Warden with a few modules has hundreds of articles, and this is on every article's form."""
     excluded = article_descendant_ids(entry) if entry else set()
+    rows = {
+        row.id: row
+        for row in db.session.query(
+            ContentEntry.id, ContentEntry.campaign_id, ContentEntry.parent_id, ContentEntry.category, ContentEntry.title
+        )
+        .filter(ContentEntry.owner_id == owner_id)
+        .order_by(ContentEntry.id)
+    }
     choices = []
-    for item in entries:
-        if item.id in excluded:
+    for item in rows.values():
+        if item.id in excluded or item.category == PARTY_NOTE:
             continue
         titles: list[str] = []
         seen, cursor = set(), item
-        while (
-            cursor
-            and cursor.owner_id == item.owner_id
-            and cursor.campaign_id == item.campaign_id
-            and cursor.id not in seen
-            and len(titles) < 20
-        ):
+        while cursor and cursor.campaign_id == item.campaign_id and cursor.id not in seen and len(titles) < 20:
             seen.add(cursor.id)
             titles.append(cursor.title)
-            cursor = cursor.parent
+            cursor = rows.get(cursor.parent_id)
+        parent = rows.get(item.parent_id)
         choices.append(
             {
                 'id': str(item.id),
                 'campaign_id': str(item.campaign_id or ''),
                 'category': item.category,
-                'parent_category': item.parent.category if item.parent else '',
+                'parent_category': parent.category if parent else '',
                 'label': ' / '.join(reversed(titles)),
             }
         )

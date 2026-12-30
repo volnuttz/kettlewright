@@ -18,7 +18,8 @@ from pathlib import Path
 from flask_babel import lazy_gettext as _l
 
 from app.lib.campaign_import import import_preview, preview_archive
-from app.models import db, Module
+from app.models import db, ContentEntry, MapNode, Module, PointcrawlMap
+from sqlalchemy import case, exists
 from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -230,13 +231,25 @@ def add_module(campaign: Campaign, slug: str) -> Module:
 
 def module_counts(module: Module) -> dict[str, int]:
     """What a module holds, part by part: its maps, its articles (not the maps), its backgrounds and items."""
-    from app.lib.campaigns import map_only, preload_entries
-
-    entries = list(module.entries)
-    preload_entries(entries)
+    # As campaigns.map_only() and article_entries() tell them apart, without loading every article and its map.
+    entries = (
+        db.session.query(
+            ContentEntry.category,
+            PointcrawlMap.id.label('map_id'),
+            exists().where(MapNode.entry_id == ContentEntry.id).label('on_a_map'),
+            case((PointcrawlMap.id.isnot(None), ContentEntry.body), else_='').label('body'),
+        )
+        .outerjoin(PointcrawlMap, PointcrawlMap.entry_id == ContentEntry.id)
+        .filter(ContentEntry.module_id == module.id)
+        .all()
+    )
     return {
-        'maps': sum(1 for entry in entries if entry.pointcrawl),
-        'articles': sum(1 for entry in entries if not map_only(entry) and entry.category != 'map_note'),
+        'maps': sum(1 for entry in entries if entry.map_id),
+        'articles': sum(
+            1
+            for entry in entries
+            if entry.category != 'map_note' and (not entry.map_id or entry.on_a_map or entry.body.strip())
+        ),
         'backgrounds': len(module.backgrounds or {}),
         'items': len(module.items or {}),
         'monsters': len(module.monsters or {}),

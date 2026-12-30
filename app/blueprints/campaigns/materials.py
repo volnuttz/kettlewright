@@ -68,7 +68,6 @@ from .common import (
     campaigns,
     chosen_module,
     entry_redirect,
-    library_entries,
     maps_showing,
     module_choices,
     move_to_module,
@@ -129,8 +128,6 @@ def render_wiki(context: dict[str, Any], entry: ContentEntry | None) -> str:
                 editing=False,
                 party=None,
                 embedded=True,
-                nested_maps=[],
-                locations=[],
                 is_map=map_only(entry),
                 map_edit_url=url_for('campaigns.map_edit', map_id=entry.pointcrawl.id),
             )
@@ -228,7 +225,7 @@ def new_entry() -> ResponseReturnValue:
         module_groups=module_choices(),
         candidates=[],
         selected_links=set(),
-        parent_candidates=article_parent_choices(library_entries()),
+        parent_candidates=article_parent_choices(current_user.id),
         selected_parent=request.args.get('parent_id', ''),
     )
 
@@ -330,7 +327,7 @@ def edit_entry(entry_id: int) -> ResponseReturnValue:
         candidates=candidates,
         selected_links=selected_links,
         automatic_links=automatic_links,
-        parent_candidates=article_parent_choices(library_entries(), entry),
+        parent_candidates=article_parent_choices(entry.owner_id, entry),
         selected_parent=entry.parent_id or '',
     )
 
