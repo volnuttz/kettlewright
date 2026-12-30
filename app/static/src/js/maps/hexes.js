@@ -5,6 +5,18 @@
 import { drawEdge, drawTerrain } from './hex_ink.js';
 
 export const TERRAINS = ['plains', 'forest', 'hills', 'mountains', 'swamp', 'water', 'desert', 'tundra'];
+// The paper of each terrain (light and dark theme), under its drawing (hex_ink.js): colour is never the only cue.
+export const TERRAIN_PAPER = {
+  plains: { light: '#e9f2c9', dark: '#3b4527' },
+  forest: { light: '#b7d9a8', dark: '#24442a' },
+  hills: { light: '#e6d3a3', dark: '#4a3f24' },
+  mountains: { light: '#cfc6bd', dark: '#3f3a36' },
+  swamp: { light: '#bfd3b8', dark: '#2d3d33' },
+  water: { light: '#b9dcf2', dark: '#1f3a52' },
+  desert: { light: '#f4e3b5', dark: '#544522' },
+  tundra: { light: '#e6eef2', dark: '#38434a' },
+};
+const BLANK = { light: '#fbf9f3', dark: '#1d1d23' }; // A hex without terrain.
 export const HEX_SIZES = [30, 200];
 export const MAX_SIDE = 40;
 
@@ -189,8 +201,7 @@ export function paintGrid(ctx, width, height, grid, view, { dark = false, paint 
     named = grid.size * zoom >= 14;
   // A hex's name stays readable when zoomed out: at least 11px on screen, never wider than its hex.
   const nameSize = Math.min(grid.size * 0.42, Math.max(grid.size * 0.22, 11 / zoom));
-  // Ink on paper: the drawing alone (hex_ink.js) tells terrains apart, never a colour.
-  const paper = dark ? '#1d1d23' : '#fbf9f3',
+  const theme = dark ? 'dark' : 'light',
     ink = dark ? '#dcd8cd' : '#1f1c18',
     pencil = dark ? '#4a4a55' : '#bdb8ab';
   // A pen stroke is about 1/25 of a hex: on a small map it is drawn wider, so that it still shows.
@@ -203,16 +214,17 @@ export function paintGrid(ctx, width, height, grid, view, { dark = false, paint 
   for (let row = Math.max(0, Math.min(r0, r1) - 1); row <= Math.min(grid.rows - 1, Math.max(r0, r1) + 1); row++) {
     for (let col = Math.max(0, Math.min(c0, c1) - 1); col <= Math.min(grid.cols - 1, Math.max(c0, c1) + 1); col++) {
       const key = hexKey(col, row),
-        terrain = terrainAt(key);
-      hexes.push({ key, col, row, terrain, points: corners(grid, col, row), middle: center(grid, col, row) });
+        terrain = terrainAt(key),
+        paper = (TERRAIN_PAPER[terrain] || BLANK)[theme];
+      hexes.push({ key, col, row, terrain, paper, points: corners(grid, col, row), middle: center(grid, col, row) });
     }
   }
   // First the paper, then the hexes' sides, then what is in them: a side is shared, and no hex paints over it.
-  ctx.fillStyle = paper;
-  for (const { points } of hexes) {
+  for (const { points, paper } of hexes) {
     ctx.beginPath();
     points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
+    ctx.fillStyle = paper;
     ctx.fill();
   }
   // Far out the pen's wobble is too small to see: plain lines, all at once.
@@ -241,7 +253,7 @@ export function paintGrid(ctx, width, height, grid, view, { dark = false, paint 
     ctx.stroke();
   });
   const names = [];
-  for (const { key, col, row, terrain, middle } of hexes) {
+  for (const { key, col, row, terrain, paper, middle } of hexes) {
     const [x, y] = middle,
       name = grid.cells?.[key]?.name;
     if (terrain) drawTerrain(ctx, terrain, col, row, middle, grid.size, { ink, paper, thin });
@@ -252,7 +264,7 @@ export function paintGrid(ctx, width, height, grid, view, { dark = false, paint 
       ctx.textBaseline = 'top';
       ctx.fillText(hexLabel(key), x, y - grid.size * (grid.orientation === 'flat' ? 0.78 : 0.82));
     }
-    if (named && name) names.push([name, x, y]);
+    if (named && name) names.push([name, x, y, paper]);
   }
   // The names go on last. One near the foot of its hex, where the hex narrows, runs over the neighbours below, and
   // those are drawn after it: on top of them, it is read whole.
@@ -261,10 +273,10 @@ export function paintGrid(ctx, width, height, grid, view, { dark = false, paint 
   ctx.textBaseline = 'bottom';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 3 / zoom;
-  ctx.strokeStyle = paper;
-  for (const [text, x, y] of names) {
-    // On a halo of paper, so it reads over the terrain symbol and the neighbours' lines.
+  for (const [text, x, y, paper] of names) {
+    // On a halo of the hex's own colour, so it reads over the terrain symbol and the neighbours' lines.
     const name = text.length > 18 ? `${text.slice(0, 17)}…` : text;
+    ctx.strokeStyle = paper;
     ctx.strokeText(name, x, y + grid.size * 0.82, grid.size * 1.7);
     ctx.fillStyle = dark ? '#f1f3f5' : '#1f1e1b';
     ctx.fillText(name, x, y + grid.size * 0.82, grid.size * 1.7);

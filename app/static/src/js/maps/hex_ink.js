@@ -49,7 +49,7 @@ function smooth(points, steps = 6) {
   return curve;
 }
 
-// A sheet to draw on: layers of closed shapes, in ink or in the paper's colour ('paper': it hides what is behind).
+// A sheet to draw on: layers of closed shapes, in ink or in the hex's own colour ('paper': it hides what is behind).
 function sheet(random) {
   const layers = [];
   const add = (kind, shape) => {
