@@ -1162,7 +1162,7 @@ body.dark-mode .map-bar .map-bar-button.is-primary {background-color:var(--fg) !
 .map-bar-show-label {padding:0 .5em 0 .6em;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.55;}
 .map-bar-divider {align-self:stretch;width:1px;margin:4px 2px;background:color-mix(in srgb,var(--fg) 18%,var(--bg));}
 /* A hex map (#520): the terrain row (a swatch of each terrain's colour, named beside it where there is room), the grid's
-   settings in a small panel, and the chosen hex beside the map. The swatches match maps/hexes.js TERRAIN_STYLES. */
+   settings in a small panel, and the chosen hex beside the map. The swatches are stronger tones of maps/hexes.js TERRAIN_PAPER. */
 .hex-icon {width:1em;height:1em;fill:currentColor;vertical-align:-.125em;}
 .map-bar .hex-swatch {display:inline-block;width:16px;height:14px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
   background:var(--swatch,#ccc);box-shadow:inset 0 0 0 1px rgb(0 0 0/.25);}
