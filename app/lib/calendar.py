@@ -51,8 +51,8 @@ PHASES = (
 
 
 def calendar() -> dict[str, Any] | None:
-    """The game system's calendar table, or None."""
-    data = system().content.load('calendar', None)
+    """The game system's calendar table, or None. Shared by every caller: read it, never change it."""
+    data = system().content.shared('calendar')
     return data if isinstance(data, dict) and data.get('months') else None
 
 

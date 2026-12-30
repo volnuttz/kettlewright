@@ -95,6 +95,9 @@ def create_app() -> Flask:
     init_static_cache(app)
     mail.init_app(app)
     babel.init_app(app, locale_selector=get_locale)
+    from app.lib.fast_gettext import init_gettext
+
+    init_gettext(app, babel)
 
     options = config.socketio_options(app.config)
     logging.info('Socket.IO message queue: %s', 'Redis' if options.get('message_queue') else 'none (one process)')

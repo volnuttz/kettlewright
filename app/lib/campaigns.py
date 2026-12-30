@@ -459,6 +459,8 @@ def map_projection(pointcrawl: PointcrawlMap, party_id: int | None = None) -> di
     if known is not None and pointcrawl.entry_id not in known:
         abort(404)
 
+    loaded: dict[tuple[int, int | None], list[ContentEntry]] = {}
+
     def content(entry: ContentEntry) -> dict[str, Any] | None:
         if known is not None:
             return known.get(entry.id)
@@ -467,7 +469,7 @@ def map_projection(pointcrawl: PointcrawlMap, party_id: int | None = None) -> di
             'title': entry.title,
             'body': entry.body,
             'path_type': entry.path_type,
-            'references': private_reference_urls(entry),
+            'references': private_reference_urls(entry, loaded),
         }
 
     root = content(pointcrawl.entry)

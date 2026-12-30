@@ -20,6 +20,11 @@ def _text(path: str, mtime: int) -> str:
         return file.read()
 
 
+@lru_cache(maxsize=16)
+def _table(path: str, mtime: int) -> Any:
+    return json.loads(_text(path, mtime))
+
+
 _REQUIRED = object()
 
 
@@ -53,3 +58,11 @@ class Content:
             return json.loads(json.dumps(default))
         path = self.path(name)
         return json.loads(_text(str(path), path.stat().st_mtime_ns))
+
+    def shared(self, name: str) -> Any:
+        """The table, parsed once and shared by every caller, so never change it: for a table read many times in one
+        page (the calendar). None for a table the system doesn't have."""
+        if not self.has(name):
+            return None
+        path = self.path(name)
+        return _table(str(path), path.stat().st_mtime_ns)

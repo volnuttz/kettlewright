@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from flask_babel import _
-from app.lib.translations import N_, translate_term
+from functools import lru_cache
+
+from flask_babel import _, get_locale
+
+from app.lib.translations import N_, files_key, translate_term
+from kettlewright import system
 
 # Mark dynamically selected labels so Babel includes them in extraction.
 TERMS = {
@@ -196,6 +200,15 @@ TERMS = {
 
 
 def generator_labels() -> dict[str, str]:
+    """Every label, in the request's language. On every page (base.html), so kept per language until the system's
+    price list changes."""
+    content = system().content
+    market = content.path('marketplace') if content.has('marketplace') else None
+    return dict(_labels(str(get_locale()), files_key([market])))
+
+
+@lru_cache(maxsize=32)
+def _labels(locale: str, market: tuple[tuple[str, int | None], ...]) -> dict[str, str]:
     labels = {key: translate_term(value, context) for key, (context, value) in TERMS.items()}
     # Equipment remains keyed by its English identity in the generator data.
     from app.lib.data import load_market

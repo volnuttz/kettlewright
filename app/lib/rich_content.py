@@ -289,6 +289,11 @@ def content_excerpt(text: str, limit: int = 300) -> str:
 
 
 def plain_text(text: str | Markup | None) -> str:
+    text = str(text or '')
+    return (_cached_plain if len(text) <= CACHED_TEXT_LIMIT else _plain)(text)
+
+
+def _plain(text: str) -> str:
     """The words of rich content without its formatting, on one line: for places that only take text, such as a
     select's options (`plain` filter)."""
 
@@ -305,8 +310,11 @@ def plain_text(text: str | Markup | None) -> str:
                 self.parts.append(' ')
 
     parser = PlainText()
-    parser.feed(str(render_content(text or '')))
+    parser.feed(str(render_content(text)))
     return ' '.join(''.join(parser.parts).split())
+
+
+_cached_plain: Callable[[str], str] = functools.lru_cache(maxsize=1024)(_plain)
 
 
 # Anything Markdown or HTML could act on in a name: without it the text is shown as it is.

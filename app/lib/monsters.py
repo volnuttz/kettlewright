@@ -11,6 +11,7 @@ from typing import Any, TYPE_CHECKING, cast
 
 from sqlalchemy.engine import CursorResult
 
+from app.lib.translations import files_key
 from app.models import Companion, Character, db
 
 if TYPE_CHECKING:
@@ -139,11 +140,20 @@ def parse_monster(markdown: str) -> dict[str, Any]:
 
 
 def monster_catalog(art: str = 'kettlewright') -> dict[str, dict[str, Any]]:
+    """The bestiary with each monster's portraits: a fresh copy each call, so a caller may change it."""
+    if not system().content.has('monsters'):
+        return {}
+    path = catalog_path()
+    return json.loads(_catalog_json(art, files_key([path, path.with_name('monster-portraits.json')])))
+
+
+@lru_cache(maxsize=8)
+def _catalog_json(art: str, files: tuple[tuple[str, int | None], ...]) -> str:
     templates = system().content.load('monsters', {})  # A system without a bestiary has an empty one (kettlewright).
     for template in templates.values():
         template['art'] = {choice: monster_portrait(template['name'], choice) for choice in MONSTER_ARTS}
         template['image_url'] = template['art'].get(art, template['art']['kettlewright'])
-    return templates
+    return json.dumps(templates)
 
 
 def localized_monster_catalog(art: str = 'kettlewright') -> dict[str, dict[str, Any]]:

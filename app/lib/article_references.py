@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any, TYPE_CHECKING, cast
 from html import escape
 import posixpath
@@ -97,8 +98,15 @@ def ast(text: str) -> list[dict[str, Any]]:
 
 
 def tokens(body: str) -> list[str]:
-    if not body or body.startswith('<!--kw-rich-text:1-->'):
-        return []
+    if not body or '[' not in body and '<' not in body or body.startswith('<!--kw-rich-text:1-->'):
+        return []  # Every link starts with one of those.
+    return list((_cached_tokens if len(body) <= CACHED_BODY else _tokens)(body))
+
+
+CACHED_BODY = 20000  # Longer texts (with pictures in them) are read again: the cache stays small.
+
+
+def _tokens(body: str) -> tuple[str, ...]:
     result = []
 
     def walk(items: list[dict[str, Any]]) -> None:
@@ -112,7 +120,10 @@ def tokens(body: str) -> list[str]:
             walk(item.get('children', []))
 
     walk(ast(body))
-    return list(dict.fromkeys(result))
+    return tuple(dict.fromkeys(result))
+
+
+_cached_tokens = lru_cache(maxsize=1024)(_tokens)
 
 
 def headings(body: str) -> list[dict[str, str]]:
@@ -298,12 +309,21 @@ def reference_urls(
     return result
 
 
-def private_reference_urls(entry: ContentEntry) -> dict[str, str]:
-    candidates = (
-        ContentEntry.query.filter_by(owner_id=entry.owner_id, campaign_id=entry.campaign_id)
-        .filter(ContentEntry.category != PARTY_NOTE)
-        .all()
-    )
+def private_reference_urls(
+    entry: ContentEntry, loaded: dict[tuple[int, int | None], list[ContentEntry]] | None = None
+) -> dict[str, str]:
+    """loaded: the campaigns' articles already read, for a caller that asks for many entries (a map's points)."""
+    if not tokens(entry.body):  # No links: nothing to look up.
+        return {}
+    loaded = {} if loaded is None else loaded
+    key = (entry.owner_id, entry.campaign_id)
+    if key not in loaded:
+        loaded[key] = (
+            ContentEntry.query.filter_by(owner_id=entry.owner_id, campaign_id=entry.campaign_id)
+            .filter(ContentEntry.category != PARTY_NOTE)
+            .all()
+        )
+    candidates = loaded[key]
     bindings = bind_references(entry, entry.body, entry.references, candidates)
     return warden_reference_urls(
         entry.body, bindings, {item.id: item for item in candidates}, entry.campaign, entry.module_id

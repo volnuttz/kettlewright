@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import lru_cache
 from kettlewright import system
 import os
 import json
@@ -28,7 +29,16 @@ DUPLICATE_PORTRAITS = frozenset(f'humanoid/humanoid{n}.png' for n in range(70))
 
 
 def load_images(include_categories: bool = False) -> list[str]:
+    """The predefined portraits. The folders are listed again only when one changes (its mtime)."""
     image_folder = os.path.join(app_static_path(), 'images', 'portraits')
+    with os.scandir(image_folder) as found:
+        folders = sorted((entry.path, entry.stat().st_mtime_ns) for entry in found if entry.is_dir())
+    changed = (os.stat(image_folder).st_mtime_ns, *folders)
+    return list(_portraits(image_folder, include_categories, changed))
+
+
+@lru_cache(maxsize=4)
+def _portraits(image_folder: str, include_categories: bool, changed: tuple[Any, ...]) -> tuple[str, ...]:
     image_files = [f for f in os.listdir(image_folder) if f.endswith('.webp')]
     if include_categories:
         from pathlib import Path
@@ -38,7 +48,7 @@ def load_images(include_categories: bool = False) -> list[str]:
             for pattern in ('*/*.png', '*/*.webp')
             for path in Path(image_folder).glob(pattern)
         )
-    return sorted(image_files, key=lambda image: ('/' in image, image))
+    return tuple(sorted(image_files, key=lambda image: ('/' in image, image)))
 
 
 # The portrait picker's groups (#502), and the Illustrated Bestiary tokens as a fifth. The files keep their folders, because characters, companions
