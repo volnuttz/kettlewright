@@ -9,7 +9,6 @@ import uuid
 from flask_babel import Babel
 from flask_login import LoginManager
 from flask_mail import Mail
-from flask_migrate import Migrate
 from flask_socketio import SocketIO
 from flask_wtf.csrf import CSRFProtect
 from socketio import PubSubManager
@@ -36,7 +35,6 @@ babel = Babel()
 csrf = CSRFProtectJSON()
 login_manager = LoginManager()
 mail = Mail()
-migrate = Migrate()
 socketio = SocketIO()
 
 
@@ -54,4 +52,4 @@ def new_message_queue_id() -> None:
 
 os.register_at_fork(after_in_child=new_message_queue_id)
 
-__all__ = ['babel', 'csrf', 'db', 'login_manager', 'mail', 'migrate', 'socketio']
+__all__ = ['babel', 'csrf', 'db', 'login_manager', 'mail', 'socketio']

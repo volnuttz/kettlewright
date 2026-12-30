@@ -18,7 +18,7 @@ from flask_login import current_user
 from flask_wtf.csrf import CSRFError
 
 from app import config
-from app.extensions import babel, csrf, db, login_manager, mail, migrate, socketio
+from app.extensions import babel, csrf, db, login_manager, mail, socketio
 from app.lib.parse_json import consolidate_json_files
 from app.lib.translations import translate_term
 
@@ -65,7 +65,8 @@ def consolidate_content() -> None:
     _json_consolidated = True
 
 
-def create_app() -> Flask:
+def create_app(migrations: bool = True) -> Flask:
+    """migrations=False (wsgi.py): without Flask-Migrate, which only `flask db` uses and takes 10 MB per process."""
     app = Flask(__name__)
     # Registered first, so it runs after every other after_request hook and sees the final body.
     from app.compression import init_compression
@@ -83,7 +84,10 @@ def create_app() -> Flask:
     CORS(app, resources={r"/api/v1/*": {"origins": "*"}, r"/*": {"origins": app.config['ALLOWED_ORIGINS']}})
 
     db.init_app(app)
-    migrate.init_app(app, db)
+    if migrations:
+        from flask_migrate import Migrate
+
+        Migrate(app, db)
 
     login_manager.login_view = 'auth.login'
     login_manager.refresh_view = 'auth.reauthenticate'

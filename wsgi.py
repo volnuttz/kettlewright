@@ -6,4 +6,4 @@ monkey.patch_all()
 
 from app import create_app  # noqa: E402
 
-application = create_app()
+application = create_app(migrations=False)  # `flask db` uses app:application
