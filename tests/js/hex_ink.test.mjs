@@ -1,14 +1,15 @@
 // The hand-drawn hexes: every terrain has drawings, the same each time, that stay in their hex.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { edgeInk, terrainInk, variantOf } from '../../app/static/src/js/maps/hex_ink.js';
-import { TERRAINS, TERRAIN_PAPER } from '../../app/static/src/js/maps/hexes.js';
+import { TERRAINS } from '../../app/static/src/js/maps/hexes.js';
 
 const pointsOf = (layers) => layers.flatMap((layer) => layer.shapes.flat());
 
 test('every terrain has drawings of its own, the same each time', () => {
   for (const terrain of TERRAINS) {
-    assert.ok(TERRAIN_PAPER[terrain]);
+    assert.ok(readFileSync(new URL(`../../app/static/icons/terrain/${terrain}.svg`, import.meta.url), 'utf8')); // Its button's.
     const drawings = Array.from({ length: 8 }, (_, variant) => JSON.stringify(terrainInk(terrain, variant)));
     assert.equal(new Set(drawings).size, 8);
     assert.equal(JSON.stringify(terrainInk(terrain, 3)), drawings[3]);

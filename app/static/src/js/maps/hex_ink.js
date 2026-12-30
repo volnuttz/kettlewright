@@ -49,7 +49,7 @@ function smooth(points, steps = 6) {
   return curve;
 }
 
-// A sheet to draw on: layers of closed shapes, in ink or in the hex's own colour ('paper': it hides what is behind).
+// A sheet to draw on: layers of closed shapes, in ink or in the paper's colour ('paper': it hides what is behind).
 function sheet(random) {
   const layers = [];
   const add = (kind, shape) => {
@@ -549,7 +549,7 @@ export function drawTerrain(ctx, terrain, col, row, [x, y], size, { ink, paper, 
   }
   const look = `${scale} ${ink}`,
     half = Math.ceil(scale * MARGIN),
-    key = `${terrain}:${variant}:${paper}`;
+    key = `${terrain}:${variant}`;
   if (stamps.look !== look) stamps = { look, pictures: new Map() };
   let picture = stamps.pictures.get(key);
   if (!picture) {
