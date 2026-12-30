@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from flask import Flask, Response
 
 MIN_SIZE = 1024  # below this the headers cost more than gzip saves
-LEVEL = 6  # pages: zlib's default, nearly as small as 9 at a fraction of the time
+LEVEL = 4  # pages: 5% larger than zlib's default (6), in a bit over half the time
 STATIC_LEVEL = 9  # static files are compressed once
 TYPES = {
     'text/html',
