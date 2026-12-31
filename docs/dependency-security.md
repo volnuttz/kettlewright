@@ -30,6 +30,14 @@ Bleach is no longer a dependency: its maintainers stopped releasing it, security
 fixes included, with [GHSA-g75f-g53v-794x](https://github.com/advisories/GHSA-g75f-g53v-794x)
 open. `app/lib/sanitize.py` does its work with nh3.
 
+Known advisories without a fixed release (reviewed 2026-12-31):
+
+- **Pillow**, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+  (CVE-2026-137940): dividing in `ImageMath` can crash the process. 13.0.0, the
+  latest release, is affected; Pillow's main branch has the fix. The app doesn't use
+  `ImageMath`, and ruff refuses an import of it (`banned-api` in `pyproject.toml`).
+  Once a fixed version is out, raise Pillow's floor to it and remove the ban.
+
 Dependabot checks `pyproject.toml` and `uv.lock` weekly. Audit a freshly installed
 application environment, including its transitive dependencies, with:
 

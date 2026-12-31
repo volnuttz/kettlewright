@@ -81,13 +81,17 @@ quote-style = "preserve"   # Both quote styles are in use; changing them would o
 [tool.ruff.lint]
 # Start lenient: real errors (pyflakes), syntax and import placement, and bugbear's likely bugs.
 # ANN: every function annotates its parameters and its return value (`-> None` when it returns nothing); `Any` is allowed.
-select = ["E4", "E7", "E9", "F", "B", "ANN"]
+# TID251: the banned imports below.
+select = ["E4", "E7", "E9", "F", "B", "ANN", "TID251"]
 ignore = [
     "E711", "E712",  # SQLAlchemy filters need `== None` / `== True`.
     "E731",          # Named lambdas are used on purpose for small key and filter functions.
     "B905",          # zip() without strict=: every current use pairs lists of the same length.
     "ANN401",        # `Any` is fine where a value really can be anything (JSON, Jinja, SQLAlchemy).
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"PIL.ImageMath".msg = "It can crash the process (GHSA-rr9w-vmjp-9cg9, no fixed Pillow yet): docs/dependency-security.md"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN", "B011", "F401", "F811"]  # No annotations required; assert False is fine; pytest fixtures imported from other test modules look unused or redefined.
