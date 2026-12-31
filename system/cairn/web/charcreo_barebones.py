@@ -10,7 +10,6 @@ from flask.typing import ResponseReturnValue
 from kettlewright import system
 import json
 
-import bleach
 from flask import Blueprint, render_template, request, make_response, url_for, abort
 from flask_login import current_user, login_required
 
@@ -34,6 +33,7 @@ from system.cairn.web.char_utils import DummyCharacter, TraitValue, traits_text
 from app.lib.data import load_images, load_traits
 from app.lib.inventory import Inventory
 from app.lib.roll import roll_list, roll_multi_dice
+from app.lib.sanitize import clean_text
 from app.models import Character, db
 from app.models.character import EDITION_BAREBONES
 from app.lib.dice_feedback import queue_dice
@@ -281,7 +281,7 @@ def save() -> ResponseReturnValue:
     from app.lib.url_names import create_unique_url_name
 
     state = read_state(request.form)
-    state['name'] = bleach.clean(state['name'])[:64]
+    state['name'] = clean_text(state['name'])[:64]
     errors = validation_errors(state)
     if errors:
         # The Second Edition error popup, shown in #dialog-anchor.

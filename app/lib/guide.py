@@ -10,12 +10,13 @@ from __future__ import annotations
 import re
 from pathlib import Path, PurePosixPath
 
-import bleach
 import mistune
+import nh3
 from flask import url_for
 from markupsafe import Markup
 
 from app.lib.rich_content import TAGS
+from app.lib.sanitize import drop_tags
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -106,12 +107,20 @@ def clean(html: str) -> str:
             )
         return False
 
-    html = bleach.clean(
-        html,
-        tags=TAGS | {'video', 'figure', 'figcaption'},
-        attributes=attribute,
-        protocols=['http', 'https'],
-        strip=True,
+    tags = TAGS | {'video', 'figure', 'figcaption'}
+    html = nh3.clean(
+        drop_tags(html, tags),
+        tags=tags,
+        attributes={
+            'a': {'href'},
+            'figure': {'class'},
+            'video': {'src', 'controls', 'muted', 'playsinline', 'preload'},
+            **{f'h{n}': {'id'} for n in range(1, 7)},
+        },
+        attribute_filter=lambda tag, name, value: value if attribute(tag, name, value) else None,
+        url_schemes={'http', 'https'},
+        link_rel=None,
+        clean_content_tags=set(),
     )
     # External links open beside the app; links inside the guide stay in the tab.
     return re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener noreferrer"', html)

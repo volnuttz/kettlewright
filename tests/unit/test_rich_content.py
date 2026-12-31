@@ -25,7 +25,7 @@ def test_internal_links_need_to_be_known():
 
 
 def test_removed_block_tags_leave_the_words_apart():
-    """bleach left a line break where it removed a block tag; old rich text (<div> lines) depends on it."""
+    """A removed block tag leaves a line break; old rich text (<div> lines) depends on it."""
     assert clean_html('<div>One</div><div>Two</div>') == 'One\nTwo'
     assert str(render_content(RICH_PREFIX + '<div>One</div><div>Two</div>')) == 'One\nTwo'
     assert str(render_inline('<p>First</p><p><strong>Second</strong></p>')) == 'First\n<strong>Second</strong>'
@@ -33,7 +33,7 @@ def test_removed_block_tags_leave_the_words_apart():
 
 
 def test_a_removed_block_tag_inside_a_paragraph_keeps_the_words_in_it():
-    """By HTML's rules a <div> closes the paragraph it is in; bleach removed it before that, and so do we."""
+    """By HTML's rules a <div> closes the paragraph it is in; it is removed before that."""
     assert str(render_content('Before <div>inside</div> after')) == '<p>Before \ninside after</p>\n'
     assert clean_html('<p>Keep <div title="a>b">this</div> together</p>') == '<p>Keep \nthis together</p>'
     assert str(render_content('One <dialog open>two</dialog> three')) == '<p>One \ntwo three</p>\n'

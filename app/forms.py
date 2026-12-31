@@ -167,21 +167,10 @@ class CharacterForm(FlaskForm):
         render_kw={"placeholder": _l("Custom Background")},
     )
 
-    # def validate_custom_background(self, field):
-    #     if field.data:
-    #         field.data = bleach.clean(field.data)
-    #     else:
-    #         field.data = ''
-
     custom_name = StringField(
         _l('Custom Name'), validators=[DataRequired(), Length(1, 32)], render_kw={"placeholder": _l("Custom Name")}
     )
 
-    # def validate_custom_name(self, field):
-    #     if field.data:
-    #         field.data = bleach.clean(field.data)
-    #     else:
-    #         field.data = ''
     strength = IntegerField(_l('Strength'))
     strength_max = IntegerField(_l('Strength Max'), validators=[DataRequired()])
     dexterity = IntegerField(_l('Dexterity'))

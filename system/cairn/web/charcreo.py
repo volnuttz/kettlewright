@@ -9,13 +9,13 @@ from kettlewright import system
 from flask import Blueprint, abort, render_template, url_for, request, make_response
 from flask_login import current_user
 from app.models import db, Character
-import bleach
 from app.forms import CharacterForm
 from app.lib.data import load_backgrounds, load_bonds, load_images, load_omens, load_traits, sdv
 from app.lib.inventory import Inventory, starting_containers
 from app.lib.party_utils import add_character_to_party
 from app.lib.paths import is_url_image
 from app.lib.roll import roll_list, roll_multi_dice
+from app.lib.sanitize import clean_text
 from system.cairn.web.char_utils import (
     DummyCharacter,
     TraitValue,
@@ -896,8 +896,8 @@ def check_char_sanity(form: CharacterForm) -> tuple[bool, list[str] | None]:
 @character_create.route('/charcreo/save', methods=['POST'])
 def charcreo_save() -> ResponseReturnValue:
     form, custom_fields, background = process_form_data(request.form)
-    form.custom_background.data = bleach.clean(form.custom_background.data)
-    form.custom_name.data = bleach.clean(form.custom_name.data)
+    form.custom_background.data = clean_text(form.custom_background.data)
+    form.custom_name.data = clean_text(form.custom_name.data)
 
     # create url_name
     if form.name.data == 'Custom':

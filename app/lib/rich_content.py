@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, MutableMapping
+from collections.abc import Callable
 from typing import Any, cast
 from html import escape
 from html.parser import HTMLParser
@@ -13,7 +13,6 @@ import io
 import re
 from urllib.parse import urlsplit
 
-import bleach
 import mistune
 import nh3
 from flask import abort
@@ -21,6 +20,7 @@ from markupsafe import Markup
 from PIL import Image, ImageOps
 
 from app.lib.material_images import LOCAL_IMAGE, validate_local_image
+from app.lib.sanitize import drop_tags, link_addresses, strip_tags
 
 RICH_PREFIX = '<!--kw-rich-text:1-->'
 TAGS = {
@@ -114,15 +114,6 @@ def optimize_image(url: str) -> str:
         abort(400, 'Invalid image.')
 
 
-def safe_link(attrs: MutableMapping[tuple[str | None, str], str], new: bool = False) -> Any:
-    """bleach.linkify's callback: the link's attributes, or None to drop the link."""
-    href = attrs.get((None, 'href'), '')
-    if not href.lower().startswith(('https://', 'http://')) and not internal_article_url(href):
-        return None
-    attrs[(None, 'rel')] = 'nofollow noopener noreferrer'
-    return attrs
-
-
 def internal_article_url(value: str) -> bool:
     # The editor, a party's page, and the Warden's wiki pages (campaign, module, unfiled; #591).
     return bool(
@@ -135,34 +126,6 @@ def internal_article_url(value: str) -> bool:
             value,
         )
     )
-
-
-# Where bleach left a line break for a tag it removed, so that the words on either side stay apart.
-BLOCK_TAGS = {
-    'address', 'article', 'aside', 'blockquote', 'details', 'dialog', 'dd', 'div', 'dl', 'dt', 'fieldset',
-    'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'li',
-    'main', 'nav', 'ol', 'p', 'pre', 'section', 'table', 'ul',
-}  # fmt: skip
-
-
-# A tag as the HTML tokenizer reads one: quoted attribute values may hold ">".
-TAG = re.compile(r'''<(/?)([a-z][a-z0-9-]*)(?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*/?>''', re.I)
-
-
-def drop_tags(html: str, allowed: set[str] | frozenset[str]) -> str:
-    """Take out the tags cleaning would remove, as bleach did while reading: a line break for a block tag (a <div>
-    in old rich text, say), nothing for the others, and their text stays.
-
-    nh3 builds the whole tree first, and by HTML's rules a <div> or <dialog> closes the paragraph it is in, so the
-    words after it would fall out of the paragraph onto a line of their own. nh3 still cleans what this returns."""
-
-    def replace(match: re.Match[str]) -> str:
-        name = match.group(2).lower()
-        if name in allowed:
-            return match.group(0)
-        return '\n' if match.start() and not match.group(1) and name in BLOCK_TAGS else ''
-
-    return TAG.sub(replace, html)
 
 
 def clean_html(html: str, internal_urls: set[str] | tuple[Any, ...] = ()) -> str:
@@ -184,7 +147,6 @@ def clean_html(html: str, internal_urls: set[str] | tuple[Any, ...] = ()) -> str
     def keep(tag: str, name: str, value: str) -> str | None:
         return value if attribute(tag, name, value) else None
 
-    # nh3 (Rust, ammonia) in place of bleach: the same allow-list, a fraction of the time.
     return nh3.clean(
         drop_tags(html, TAGS),
         tags=TAGS,
@@ -193,7 +155,7 @@ def clean_html(html: str, internal_urls: set[str] | tuple[Any, ...] = ()) -> str
         url_schemes={'http', 'https', 'data'},
         link_rel=None,
         strip_comments=True,
-        clean_content_tags=set(),  # like bleach's strip=True: a removed tag keeps its text
+        clean_content_tags=set(),  # a removed tag keeps its text
     )
 
 
@@ -244,7 +206,6 @@ def normalize_content(text: str) -> str:
 # Pages render the same descriptions and names many times (lists, cards, the map's pins), so rendered Markdown is
 # cached. Long texts (inline images) render each time, which keeps the caches to a few megabytes.
 CACHED_TEXT_LIMIT = 8 * 1024
-LINKABLE = bleach.linkifier.URL_RE  # what bleach.linkify makes a link of
 
 
 def render_content(text: str | Markup | None, references: dict[str, str] | None = None) -> Markup:
@@ -274,9 +235,7 @@ def _render(text: str, reference_items: tuple[tuple[str, str], ...]) -> Markup:
         else clean_html(str(renderer(text)), allowed)
     )
     html = re.sub(r'<img\b(?![^>]*\bsrc=)[^>]*>', '', html)
-    if LINKABLE.search(re.sub(r'<(a|pre|code)\b.*?</\1>|<[^>]*>', ' ', html, flags=re.S)):
-        # Bare web addresses (example.com) become links. bleach reparses the whole HTML, so only when there is one.
-        return Markup(bleach.linkify(html, callbacks=[safe_link], parse_email=False, skip_tags=['pre', 'code']))
+    html = link_addresses(html)
     html = re.sub(r'<a>(.*?)</a>', r'\1', html, flags=re.S)  # links that lost their address are text
     return Markup(re.sub(r'<a href="([^"]*)"', r'<a href="\1" rel="nofollow noopener noreferrer"', html))
 
@@ -323,8 +282,7 @@ def render_inline(text: str | Markup) -> Markup:
 
 
 def _inline(text: str) -> Markup:
-    html = drop_tags(str(render_content(text)), INLINE_TAGS)
-    return Markup(nh3.clean(html, tags=INLINE_TAGS, attributes={}).strip())
+    return Markup(strip_tags(str(render_content(text)), INLINE_TAGS).strip())
 
 
 _cached_inline: Callable[[str], Markup] = functools.lru_cache(maxsize=2048)(_inline)

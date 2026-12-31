@@ -5,8 +5,8 @@ from kettlewright import system
 import os
 import json
 from .paths import app_static_path
+from app.lib.sanitize import clean_text, strip_tags
 from app.models import User, Character
-import bleach
 from typing import Any, TypeVar, overload
 
 T = TypeVar('T')
@@ -122,8 +122,7 @@ def sanitize_data(data: T) -> T: ...
 
 def sanitize_data(data: Any) -> Any:
     if isinstance(data, str):
-        sanitized_value = bleach.clean(data)  # Sanitize strings
-        return sanitized_value
+        return clean_text(data)
     elif isinstance(data, list):
         # Recursively sanitize list items
         return [sanitize_data(item) for item in data]
@@ -134,9 +133,8 @@ def sanitize_data(data: Any) -> Any:
 def _sanitize_string(value: Any) -> Any:
     if not isinstance(value, str):
         return value
-    sanitized_value = bleach.clean(value, tags=['p', 'b', 'i'], attributes={'a': ['href']}, strip=True)
     # Replace backticks with single quotes, necessary since JSON read by javascript as template literals
-    return sanitized_value.replace('`', "'")
+    return strip_tags(value, {'p', 'b', 'i'}).replace('`', "'")
 
 
 def _sanitize(obj: Any) -> Any:
@@ -148,7 +146,7 @@ def _sanitize(obj: Any) -> Any:
 
 
 def sanitized_json(value: Any) -> str:
-    """value as JSON text, its strings cleaned of HTML (bleach) and backticks."""
+    """value as JSON text, its strings cleaned of HTML and backticks."""
     return json.dumps(_sanitize(json.loads(json.dumps(value))))
 
 

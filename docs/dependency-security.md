@@ -8,7 +8,6 @@ is the only manifest: its floors are below, and `uv.lock` pins every version
 
 | Package | Minimum version |
 | --- | --- |
-| bleach | 6.4.0 |
 | Flask | 3.1.3 |
 | h11 | 0.16.0 |
 | idna | 3.15 |
@@ -26,6 +25,10 @@ Flask 3.1 also requires Blinker 1.9 or later; the old Pipfile pin was updated.
 The Greenlet floor is 3.1.1 so the Pipfile can resolve compatible Gevent wheels.
 The audit found additional advisories for the previous minimum versions of
 Werkzeug, Mistune, pypdf, and PyNaCl, beyond the repository's current alert list.
+
+Bleach is no longer a dependency: its maintainers stopped releasing it, security
+fixes included, with [GHSA-g75f-g53v-794x](https://github.com/advisories/GHSA-g75f-g53v-794x)
+open. `app/lib/sanitize.py` does its work with nh3.
 
 Dependabot checks `pyproject.toml` and `uv.lock` weekly. Audit a freshly installed
 application environment, including its transitive dependencies, with:

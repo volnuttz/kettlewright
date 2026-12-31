@@ -14,7 +14,6 @@ from typing import Any, TYPE_CHECKING, TypedDict, cast
 from urllib.parse import unquote
 from xml.sax.saxutils import escape
 
-import bleach
 from flask import current_app
 from flask_babel import _
 from PIL import Image, UnidentifiedImageError
@@ -27,6 +26,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer
 
 from app.lib.portraits import portrait_directory
+from app.lib.sanitize import strip_tags
 
 if TYPE_CHECKING:
     from app.models.character import Character
@@ -115,7 +115,7 @@ def plain_text(value: str | None) -> str:
     # Markdown's bold and italics (answers name items in bold, #536; notes): the sheet shows the words, not the marks.
     value = re.sub(r'(\*\*|__)(?=\S)(.+?)(?<=\S)\1', r'\2', value)
     value = re.sub(r'(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\1(?![\w*])', r'\2', value)
-    return unescape(bleach.clean(value, tags=[], strip=True)).strip()
+    return unescape(strip_tags(value)).strip()
 
 
 def _take_line(value: str, width: float, font: str = FONT, size: float = 9) -> tuple[str, str]:
